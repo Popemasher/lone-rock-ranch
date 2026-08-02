@@ -1,0 +1,71 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import LogoutButton from "@/components/LogoutButton";
+import Link from "next/link";
+
+const FEATURES = [
+  { name: "Finances", desc: "Account balances, expenses, donations", href: "#" },
+  { name: "Calendar", desc: "Ranch usage schedule", href: "#" },
+  { name: "Photos", desc: "Shared family photo albums", href: "#" },
+  { name: "Bulletin Board", desc: "Proposed projects", href: "#" },
+  { name: "Meeting Minutes", desc: "Records of family meetings", href: "#" },
+  { name: "Blog", desc: "Announcements for members", href: "#" },
+];
+
+export default async function DashboardPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) redirect("/login");
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("full_name, status, is_admin")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile || profile.status !== "approved") redirect("/pending");
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-10">
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-ranch-green">
+            Lone Rock Ranch
+          </h1>
+          <p className="text-sm text-gray-500">
+            Welcome, {profile.full_name || user.email}
+          </p>
+        </div>
+        <div className="flex items-center gap-4">
+          {profile.is_admin && (
+            <Link
+              href="/admin"
+              className="text-sm font-semibold text-ranch-gold underline"
+            >
+              Member Approvals
+            </Link>
+          )}
+          <LogoutButton />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
+        {FEATURES.map((f) => (
+          <div
+            key={f.name}
+            className="rounded-2xl bg-white p-5 shadow transition hover:shadow-md"
+          >
+            <h2 className="font-semibold text-ranch-brown">{f.name}</h2>
+            <p className="mt-1 text-sm text-gray-500">{f.desc}</p>
+            <p className="mt-3 text-xs uppercase tracking-wide text-ranch-gold">
+              Coming soon
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
