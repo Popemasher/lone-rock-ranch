@@ -4,6 +4,7 @@
 - Sign up / request access (email + password)
 - Manual admin approval — new members are "pending" until an admin approves them
 - Login
+- Password reset by email
 - Placeholder dashboard showing the upcoming sections: Finances, Calendar, Photos, Bulletin Board, Meeting Minutes, Blog
 
 ## One-time setup
@@ -12,7 +13,7 @@
 Go to https://supabase.com, sign up (free), and click "New Project". Pick any name/region/password (this is the database's own password, separate from family member passwords).
 
 ### 2. Run the database setup
-In your Supabase project, go to **SQL Editor > New query**, paste in the entire contents of `supabase/schema.sql`, and click **Run**. This creates the members table and the approval rules.
+In your Supabase project, go to **SQL Editor > New query**, paste in the entire contents of `supabase/schema.sql`, and click **Run**. This creates the members table and the approval rules. If you ran an older version of this file, run it again: it keeps existing members and fixes the rules.
 
 ### 3. Get your API keys
 In Supabase, go to **Project Settings > API**. You'll need:
@@ -34,6 +35,9 @@ Sign up through the app once (as yourself). Then in Supabase, go to **Table Edit
 
 ### 7. Deploy to Vercel
 Push this project to a GitHub repo, then import it into Vercel same as before. In Vercel's project settings, add the two environment variables (`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`) under **Settings > Environment Variables**, then deploy.
+
+### 8. Allow password reset links
+In Supabase, go to **Authentication > URL Configuration**. Set **Site URL** to your site address (`https://lonerockranch.org`) and add `https://lonerockranch.org/auth/reset` under **Redirect URLs**. To test locally, also add `http://localhost:3000/auth/reset`.
 
 ## How approval works
 1. A family member goes to `/signup`, enters name/email/password

@@ -85,7 +85,13 @@ function LoginForm() {
 
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
-        <p className="mt-6 text-center text-sm text-gray-500">
+        <p className="mt-4 text-center text-sm">
+          <Link href="/forgot-password" className="text-gray-500 underline">
+            Forgot your password?
+          </Link>
+        </p>
+
+        <p className="mt-4 text-center text-sm text-gray-500">
           New to the ranch?{" "}
           <Link href="/signup" className="font-semibold text-ranch-green underline">
             Request access

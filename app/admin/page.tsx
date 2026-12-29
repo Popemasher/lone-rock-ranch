@@ -14,11 +14,12 @@ export default async function AdminPage() {
 
   const { data: myProfile } = await supabase
     .from("profiles")
-    .select("is_admin")
+    .select("is_admin, status")
     .eq("id", user.id)
     .single();
 
-  if (!myProfile?.is_admin) redirect("/dashboard");
+  if (!myProfile?.is_admin || myProfile.status !== "approved")
+    redirect("/dashboard");
 
   const { data: pendingMembers } = await supabase
     .from("profiles")
