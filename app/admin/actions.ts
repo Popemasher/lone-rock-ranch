@@ -13,29 +13,32 @@ async function requireAdmin() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("is_admin")
+    .select("is_admin, status")
     .eq("id", user.id)
     .single();
 
-  if (!profile?.is_admin) throw new Error("Not authorized");
+  if (!profile?.is_admin || profile.status !== "approved")
+    throw new Error("Not authorized");
 
   return supabase;
 }
 
 export async function approveMember(profileId: string) {
   const supabase = await requireAdmin();
-  await supabase
+  const { error } = await supabase
     .from("profiles")
     .update({ status: "approved" })
     .eq("id", profileId);
+  if (error) throw new Error("Could not update this member");
   revalidatePath("/admin");
 }
 
 export async function rejectMember(profileId: string) {
   const supabase = await requireAdmin();
-  await supabase
+  const { error } = await supabase
     .from("profiles")
     .update({ status: "rejected" })
     .eq("id", profileId);
+  if (error) throw new Error("Could not update this member");
   revalidatePath("/admin");
 }
