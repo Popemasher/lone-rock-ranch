@@ -5,6 +5,7 @@
 - Manual admin approval — new members are "pending" until an admin approves them
 - Login
 - Password reset by email
+- Family directory: approved members can search it, admins can add, edit and delete contacts
 - Placeholder dashboard showing the upcoming sections: Finances, Calendar, Photos, Bulletin Board, Meeting Minutes, Blog
 
 ## One-time setup
@@ -14,6 +15,8 @@ Go to https://supabase.com, sign up (free), and click "New Project". Pick any na
 
 ### 2. Run the database setup
 In your Supabase project, go to **SQL Editor > New query**, paste in the entire contents of `supabase/schema.sql`, and click **Run**. This creates the members table and the approval rules. If you ran an older version of this file, run it again: it keeps existing members and fixes the rules.
+
+Then do the same with `supabase/directory.sql`, which creates the family directory. Contact details live only in the database: this repository is public, so never commit them here.
 
 ### 3. Get your API keys
 In Supabase, go to **Project Settings > API**. You'll need:
