@@ -4,6 +4,7 @@ import LogoutButton from "@/components/LogoutButton";
 import Link from "next/link";
 
 const FEATURES = [
+  { name: "Family Directory", desc: "Phone numbers, emails and addresses", href: "/directory" },
   { name: "Finances", desc: "Account balances, expenses, donations", href: "#" },
   { name: "Calendar", desc: "Ranch usage schedule", href: "#" },
   { name: "Photos", desc: "Shared family photo albums", href: "#" },
@@ -53,18 +54,24 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-        {FEATURES.map((f) => (
-          <div
-            key={f.name}
-            className="rounded-2xl bg-white p-5 shadow transition hover:shadow-md"
-          >
-            <h2 className="font-semibold text-ranch-brown">{f.name}</h2>
-            <p className="mt-1 text-sm text-gray-500">{f.desc}</p>
-            <p className="mt-3 text-xs uppercase tracking-wide text-ranch-gold">
-              Coming soon
-            </p>
-          </div>
-        ))}
+        {FEATURES.map((f) => {
+          const card = (
+            <div className="h-full rounded-2xl bg-white p-5 shadow transition hover:shadow-md">
+              <h2 className="font-semibold text-ranch-brown">{f.name}</h2>
+              <p className="mt-1 text-sm text-gray-500">{f.desc}</p>
+              <p className="mt-3 text-xs uppercase tracking-wide text-ranch-gold">
+                {f.href === "#" ? "Coming soon" : "Open"}
+              </p>
+            </div>
+          );
+          return f.href === "#" ? (
+            <div key={f.name}>{card}</div>
+          ) : (
+            <Link key={f.name} href={f.href}>
+              {card}
+            </Link>
+          );
+        })}
       </div>
     </div>
   );
