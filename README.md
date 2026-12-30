@@ -7,6 +7,7 @@
 - Password reset by email
 - Family directory: approved members can search it, admins can add, edit and delete contacts
 - Placeholder dashboard showing the upcoming sections: Finances, Calendar, Photos, Bulletin Board, Meeting Minutes, Blog
+- Calendar (no longer a placeholder): approved members see the ranch's Google Calendar, add events, and subscribe from their own calendar app
 
 ## One-time setup
 
@@ -41,6 +42,17 @@ Push this project to a GitHub repo, then import it into Vercel same as before. I
 
 ### 8. Allow password reset links
 In Supabase, go to **Authentication > URL Configuration**. Set **Site URL** to your site address (`https://lonerockranch.org`) and add `https://lonerockranch.org/auth/reset` under **Redirect URLs**. To test locally, also add `http://localhost:3000/auth/reset`.
+
+### 9. Connect the Google Calendar
+The site reaches the private calendar through a Google "service account", which is a Google login that belongs to the site. The calendar stays private and members don't need Google accounts. This repository is public, so never commit the key file, the calendar ID or any event details.
+
+1. In Supabase, go to **SQL Editor > New query**, paste in `supabase/calendar.sql`, and click **Run**. Subscription links need it.
+2. At https://console.cloud.google.com, create a project and turn on the **Google Calendar API**.
+3. Under **IAM & Admin > Service Accounts**, create a service account (no roles needed). Open it, then choose **Keys > Add key > Create new key > JSON**. A file downloads.
+4. In Google Calendar, open the ranch calendar's **Settings and sharing**. Share it with the service account's email address and choose **Make changes to events**. On the same page, copy the **Calendar ID**.
+5. In Vercel, under **Settings > Environment Variables**, add `GOOGLE_CALENDAR_ID` and `GOOGLE_SERVICE_ACCOUNT_JSON` (the whole contents of the downloaded file). Tick both **Production** and **Preview** for each, then redeploy, because a build only picks up settings that existed when it started. Subscription links only work on the live site: previews ask for a Vercel login, which calendar apps can't give.
+
+Making a new key and removing the old one changes everyone's subscription link.
 
 ## How approval works
 1. A family member goes to `/signup`, enters name/email/password
