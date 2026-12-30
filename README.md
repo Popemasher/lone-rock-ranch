@@ -7,9 +7,10 @@
 - Password reset by email
 - Family directory: approved members can search it, admins can add, edit and delete contacts
 - Emailing the family: any member can tick people in the directory (or everyone) and open a message to them, in Bcc, in their own email app or Gmail. The site itself sends nothing
-- Placeholder dashboard showing the upcoming sections: Finances, Calendar, Photos, Bulletin Board, Meeting Minutes
+- Placeholder dashboard showing the upcoming sections: Finances, Photos, Meeting Minutes
 - Calendar (no longer a placeholder): approved members see the ranch's Google Calendar, add events, and subscribe from their own calendar app
 - Family Register / Log Book: approved members record visits to the ranch (dates, who came, what they did). Members change only their own entries, admins can change any
+- Ranch Projects: approved members post ranch projects in four groups (Ongoing, Proposed, General Maintenance Reminders, Completed) and move them between groups. Members change only their own projects, admins can change any
 
 ## One-time setup
 
@@ -22,6 +23,8 @@ In your Supabase project, go to **SQL Editor > New query**, paste in the entire 
 Then do the same with `supabase/directory.sql`, which creates the family directory. Contact details live only in the database: this repository is public, so never commit them here.
 
 Then run `supabase/log-book.sql` the same way, which creates the Family Register / Log Book. Until it has been run, that page says it isn't set up yet and the rest of the site works as usual.
+
+Do the same with `supabase/projects.sql`, which creates the Ranch Projects page. It works the same way until it has been run.
 
 ### 3. Get your API keys
 In Supabase, go to **Project Settings > API**. You'll need:

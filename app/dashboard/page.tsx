@@ -9,7 +9,11 @@ const FEATURES = [
   { name: "Finances", desc: "Account balances, expenses, donations", href: "#" },
   { name: "Calendar", desc: "Ranch usage schedule", href: "/calendar" },
   { name: "Photos", desc: "Shared family photo albums", href: "#" },
-  { name: "Bulletin Board", desc: "Proposed projects", href: "#" },
+  {
+    name: "Ranch Projects",
+    desc: "Ongoing, proposed and completed work, and maintenance reminders",
+    href: "/projects",
+  },
   { name: "Meeting Minutes", desc: "Records of family meetings", href: "#" },
   {
     name: "Family Register / Log Book",
