@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/auth";
 import { visitDates, type Visit } from "@/lib/visits";
+import { countPhotos, photoLinks, type AlbumSummary } from "@/lib/photos/photos";
+import { addVisitPhotos } from "@/app/photos/actions";
 import LogoutButton from "@/components/LogoutButton";
 
 export default async function LogBookPage() {
@@ -15,6 +17,22 @@ export default async function LogBookPage() {
 
   // PGRST205: the database doesn't have the table yet.
   const notSetUp = error?.code === "PGRST205";
+
+  // Until the photos have had their one-time database step, the log book works
+  // without them.
+  const { data: albums } = visits?.length
+    ? await supabase
+        .from("album_summaries")
+        .select("*")
+        .not("visit_id", "is", null)
+        .returns<AlbumSummary[]>()
+    : { data: null };
+  const albumOf = new Map(albums?.map((album) => [album.visit_id, album]));
+  const thumbs = await photoLinks(
+    supabase,
+    (albums ?? []).flatMap((album) => album.preview_ids),
+    "thumb"
+  );
 
   const years: { year: string; visits: Visit[] }[] = [];
   for (const visit of visits ?? []) {
@@ -76,13 +94,21 @@ export default async function LogBookPage() {
                     {visit.visitors}
                   </p>
                   <p className="mt-3 whitespace-pre-line break-words">{visit.story}</p>
+                  <VisitPhotos album={albumOf.get(visit.id)} thumbs={thumbs} />
                   <div className="mt-4 flex items-center justify-between gap-4 text-xs text-gray-500">
                     <span>Written by {visit.author_name || "a family member"}</span>
-                    {(isAdmin || visit.created_by === userId) && (
-                      <Link href={`/log-book/${visit.id}/edit`} className="underline">
-                        Edit
-                      </Link>
-                    )}
+                    <div className="flex shrink-0 gap-4">
+                      {albums && (
+                        <form action={addVisitPhotos.bind(null, visit.id)}>
+                          <button className="underline">Add photos</button>
+                        </form>
+                      )}
+                      {(isAdmin || visit.created_by === userId) && (
+                        <Link href={`/log-book/${visit.id}/edit`} className="underline">
+                          Edit
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 </article>
               ))}
@@ -91,5 +117,33 @@ export default async function LogBookPage() {
         ))
       )}
     </div>
+  );
+}
+
+function VisitPhotos({
+  album,
+  thumbs,
+}: {
+  album: AlbumSummary | undefined;
+  thumbs: Record<string, string>;
+}) {
+  if (!album?.photo_count) return null;
+
+  return (
+    <Link href={`/photos/${album.id}`} className="mt-3 block text-sm text-gray-500">
+      <span className="grid grid-cols-4 gap-1">
+        {album.preview_ids.map((id) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={id}
+            src={thumbs[id]}
+            alt=""
+            loading="lazy"
+            className="aspect-square w-full rounded bg-gray-100 object-cover"
+          />
+        ))}
+      </span>
+      <span className="mt-1 block underline">See {countPhotos(album.photo_count)}</span>
+    </Link>
   );
 }

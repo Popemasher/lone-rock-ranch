@@ -8,7 +8,7 @@ const FEATURES = [
   { name: "Family Directory", desc: "Phone numbers, emails and addresses", href: "/directory" },
   { name: "Finances", desc: "Account balances, expenses, donations", href: "#" },
   { name: "Calendar", desc: "Ranch usage schedule", href: "/calendar" },
-  { name: "Photos", desc: "Shared family photo albums", href: "#" },
+  { name: "Photos", desc: "Shared family photo albums", href: "/photos" },
   {
     name: "Ranch Projects",
     desc: "Ongoing, proposed and completed work, and maintenance reminders",

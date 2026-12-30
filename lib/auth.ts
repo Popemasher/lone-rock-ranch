@@ -20,3 +20,10 @@ export async function requireMember() {
 
   return { supabase, userId: user.id, isAdmin: profile.is_admin as boolean };
 }
+
+// For pages that only admins may open.
+export async function requireAdmin() {
+  const member = await requireMember();
+  if (!member.isAdmin) redirect("/dashboard");
+  return member;
+}
