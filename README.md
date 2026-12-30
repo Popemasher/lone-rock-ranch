@@ -47,7 +47,7 @@ The site reaches the private calendar through a Google "service account", which 
 2. At https://console.cloud.google.com, create a project and turn on the **Google Calendar API**.
 3. Under **IAM & Admin > Service Accounts**, create a service account (no roles needed). Open it, then choose **Keys > Add key > Create new key > JSON**. A file downloads.
 4. In Google Calendar, open the ranch calendar's **Settings and sharing**. Share it with the service account's email address and choose **Make changes to events**. On the same page, copy the **Calendar ID**.
-5. In Vercel, under **Settings > Environment Variables**, add `GOOGLE_CALENDAR_ID` and `GOOGLE_SERVICE_ACCOUNT_JSON` (the whole contents of the downloaded file), then redeploy.
+5. In Vercel, under **Settings > Environment Variables**, add `GOOGLE_CALENDAR_ID` and `GOOGLE_SERVICE_ACCOUNT_JSON` (the whole contents of the downloaded file). Tick both **Production** and **Preview** for each, then redeploy, because a build only picks up settings that existed when it started. Subscription links only work on the live site: previews ask for a Vercel login, which calendar apps can't give.
 
 Making a new key and removing the old one changes everyone's subscription link.
 
