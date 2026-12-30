@@ -11,7 +11,11 @@ const FEATURES = [
   { name: "Photos", desc: "Shared family photo albums", href: "#" },
   { name: "Bulletin Board", desc: "Proposed projects", href: "#" },
   { name: "Meeting Minutes", desc: "Records of family meetings", href: "#" },
-  { name: "Blog", desc: "Announcements for members", href: "#" },
+  {
+    name: "Family Register / Log Book",
+    desc: "Who visited the ranch, when, and what they did",
+    href: "/log-book",
+  },
 ];
 
 export default async function DashboardPage() {
