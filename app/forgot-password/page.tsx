@@ -52,15 +52,15 @@ function ForgotPasswordForm() {
 
         {sent ? (
           <p className="mt-3 text-sm text-gray-600">
-            If that email has an account, a reset link is on its way. Open it in
-            this same browser.
+            If that email has an account, a reset link is on its way. If you
+            don&apos;t see it in a few minutes, check your spam folder.
           </p>
         ) : (
           <>
             {expired && (
               <p className="mt-4 rounded-md bg-amber-50 p-3 text-sm text-amber-700">
-                That link didn&apos;t work. It may have expired or been opened in
-                a different browser. Request a new one below.
+                That link didn&apos;t work. It may have expired or already been
+                used. Request a new one below.
               </p>
             )}
             <p className="mb-6 mt-1 text-sm text-gray-500">
