@@ -27,8 +27,9 @@ export default async function GoogleDrivePage({
 }) {
   await requireAdmin();
   const { result } = await searchParams;
-  const token =
-    result === "connected" ? (await cookies()).get("drive_token")?.value : undefined;
+  const fresh = result === "connected" ? (await cookies()).get("drive_token")?.value : undefined;
+  // Once the value is saved and built in, there is nothing left to copy.
+  const token = fresh === process.env.GOOGLE_DRIVE_REFRESH_TOKEN?.trim() ? undefined : fresh;
   const connected = driveConnected();
 
   let status: Awaited<ReturnType<typeof driveStatus>> | null = null;

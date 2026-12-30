@@ -78,7 +78,7 @@ A service account, like the calendar's, can't be used here, because Google gives
 
 1. Signed in to Google as the ranch's account and no other (a Personal app only works for the account that made it), open https://console.cloud.google.com/auth/overview/personal and create a **Web application** client with the redirect address `https://lonerockranch.org/admin/google-drive/callback`.
 2. In the same project, turn on the **Google Drive API**.
-3. In Vercel, add `GOOGLE_DRIVE_CLIENT_ID` and `GOOGLE_DRIVE_CLIENT_SECRET` for **Production** and **Preview**, then redeploy.
+3. In Vercel, add `GOOGLE_DRIVE_CLIENT_ID` and `GOOGLE_DRIVE_CLIENT_SECRET` for **Production** and **Preview**, then redeploy. The ID is the one that ends in `.apps.googleusercontent.com`.
 4. On the site, open **Member Approvals > Photo storage** and choose **Connect Google Drive**. Sign in as the ranch's account. The page then shows a value to save in Vercel as `GOOGLE_DRIVE_REFRESH_TOKEN`. Redeploy again.
 5. Choose **Test the connection** on the same page.
 
