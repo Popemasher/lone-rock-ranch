@@ -9,21 +9,46 @@ export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 const API = "https://www.googleapis.com/drive/v3";
 const FOLDER_TYPE = "application/vnd.google-apps.folder";
 
-export function driveClient() {
-  const id = process.env.GOOGLE_DRIVE_CLIENT_ID?.trim();
-  const secret = process.env.GOOGLE_DRIVE_CLIENT_SECRET?.trim();
-  return id && secret ? { id, secret } : null;
+const ID_ENDING = ".apps.googleusercontent.com";
+
+function clientSettings() {
+  return {
+    id: process.env.GOOGLE_DRIVE_CLIENT_ID?.trim() ?? "",
+    secret: process.env.GOOGLE_DRIVE_CLIENT_SECRET?.trim() ?? "",
+  };
 }
 
-// Which settings this build can't see, for admins. Never includes any values.
-export function missingClientSettings(): string | null {
-  const missing = ["GOOGLE_DRIVE_CLIENT_ID", "GOOGLE_DRIVE_CLIENT_SECRET"].filter(
-    (name) => !process.env[name]?.trim()
-  );
-  if (!missing.length) return null;
+// Null unless both settings look right. A secret saved as the ID would
+// otherwise end up in the web address that opens Google.
+export function driveClient() {
+  const { id, secret } = clientSettings();
+  return id.endsWith(ID_ENDING) && secret && !secret.endsWith(ID_ENDING) ? { id, secret } : null;
+}
+
+// What is wrong with the two settings, for admins. Never includes any part of
+// their values.
+export function clientProblem(): string | null {
+  if (driveClient()) return null;
+  const { id, secret } = clientSettings();
   const where = process.env.VERCEL_ENV === "preview" ? "Preview" : "Production";
-  const build = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
-  return `This ${where} build${build ? ` (${build})` : ""} can't see ${missing.join(" or ")}. In Vercel, check that each name is exactly right and that ${where} is ticked, then redeploy.`;
+  const commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
+  const build = `This ${where} build${commit ? ` (${commit})` : ""}`;
+  const missing = [
+    !id && "GOOGLE_DRIVE_CLIENT_ID",
+    !secret && "GOOGLE_DRIVE_CLIENT_SECRET",
+  ].filter(Boolean);
+  if (missing.length)
+    return `${build} can't see ${missing.join(" or ")}. In Vercel, check that each name is exactly right and that ${where} is ticked, then redeploy.`;
+
+  const wrongId = !id.endsWith(ID_ENDING);
+  const wrongSecret = secret.endsWith(ID_ENDING);
+  const problem =
+    wrongId && wrongSecret
+      ? "GOOGLE_DRIVE_CLIENT_ID and GOOGLE_DRIVE_CLIENT_SECRET look swapped."
+      : wrongId
+        ? "GOOGLE_DRIVE_CLIENT_ID doesn't hold a client ID."
+        : "GOOGLE_DRIVE_CLIENT_SECRET holds a client ID instead of the secret.";
+  return `${problem} The client ID ends in ${ID_ENDING}, and the secret is the other value Google shows. Correct this in Vercel, then redeploy. (${build})`;
 }
 
 export function driveConnected(): boolean {

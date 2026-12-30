@@ -6,7 +6,7 @@ import {
   driveConnected,
   driveStatus,
   explainDriveError,
-  missingClientSettings,
+  clientProblem,
 } from "@/lib/photos/drive";
 import CopyBox from "@/components/CopyBox";
 import DriveTest from "@/components/DriveTest";
@@ -73,7 +73,7 @@ export default async function GoogleDrivePage({
             </p>
           </>
         ) : !driveClient() ? (
-          <p>Not set up yet. {missingClientSettings()}</p>
+          <p>Not set up yet. {clientProblem()}</p>
         ) : (
           <>
             {status ? (
