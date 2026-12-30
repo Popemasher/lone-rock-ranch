@@ -54,6 +54,13 @@ The site reaches the private calendar through a Google "service account", which 
 
 Making a new key and removing the old one changes everyone's subscription link.
 
+### 10. Set up email
+Supabase's built-in email only reaches the Supabase project's own team, so family members need a real email service. Never commit its keys.
+
+1. Add `lonerockranch.org` to the email service, and add the DNS records it shows at the domain's DNS host. Leave click tracking off, because it rewrites the one-time links.
+2. In Supabase, turn on custom SMTP under **Authentication > Emails > SMTP Settings**.
+3. In Supabase, under **Authentication > Emails > Templates**, paste `supabase/email-templates/confirm-signup.html` into **Confirm sign up** and `supabase/email-templates/reset-password.html` into **Reset password**. Their links go to `/auth/confirm`, so they work in any browser, and email scanners can't use them up.
+
 ## How approval works
 1. A family member goes to `/signup`, enters name/email/password
 2. They confirm their email (Supabase sends this automatically)

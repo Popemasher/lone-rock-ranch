@@ -44,9 +44,9 @@ export default function SignupPage() {
         <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-lg">
           <h1 className="text-xl font-bold text-ranch-green">Request sent</h1>
           <p className="mt-3 text-sm text-gray-600">
-            Check your email to confirm your address. Once confirmed, an
-            administrator still needs to approve your access before you can
-            sign in.
+            Check your email to confirm your address, including your spam
+            folder. Once confirmed, an administrator still needs to approve
+            your access before you can sign in.
           </p>
           <Link href="/login" className="mt-6 inline-block text-sm font-semibold text-ranch-green underline">
             Back to sign in
