@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/auth";
-import { CONTACT_COLUMNS, type Contact } from "@/lib/contacts";
+import { displayName, type Contact } from "@/lib/contacts";
 import ContactList from "@/components/ContactList";
 import LogoutButton from "@/components/LogoutButton";
 
@@ -9,13 +9,17 @@ export default async function DirectoryPage() {
 
   const { data: contacts, error } = await supabase
     .from("contacts")
-    .select(CONTACT_COLUMNS)
+    .select("*")
     .order("full_name", { ascending: true })
     .returns<Contact[]>();
 
   // Keep families together by sorting on the last word of the name.
   const lastName = (c: Contact) => c.full_name.trim().split(/\s+/).pop()!;
-  contacts?.sort((a, b) => lastName(a).localeCompare(lastName(b)));
+  contacts?.sort(
+    (a, b) =>
+      lastName(a).localeCompare(lastName(b)) ||
+      displayName(a).localeCompare(displayName(b))
+  );
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
