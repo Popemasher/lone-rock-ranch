@@ -30,7 +30,8 @@ export default async function EditVisitPage({
         <summary className="cursor-pointer text-red-600">Delete this entry</summary>
         <form action={deleteVisit.bind(null, visit.id)} className="mt-3">
           <p className="mb-3">
-            This permanently removes the {visitDates(visit)} visit from the log book.
+            This permanently removes the {visitDates(visit)} visit from the log
+            book. Any photos stay in the Photos section.
           </p>
           <button className="rounded-md bg-red-500 px-3 py-1.5 font-semibold text-white hover:bg-red-600">
             Yes, delete

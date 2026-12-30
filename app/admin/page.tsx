@@ -44,7 +44,12 @@ export default async function AdminPage() {
             Back to dashboard
           </Link>
         </div>
-        <LogoutButton />
+        <div className="flex items-center gap-4">
+          <Link href="/admin/google-drive" className="text-sm text-gray-500 underline">
+            Photo storage
+          </Link>
+          <LogoutButton />
+        </div>
       </div>
 
       <section className="mb-10 rounded-2xl bg-white p-6 shadow">

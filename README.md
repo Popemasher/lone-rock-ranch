@@ -7,10 +7,11 @@
 - Password reset by email
 - Family directory: approved members can search it, admins can add, edit and delete contacts
 - Emailing the family: any member can tick people in the directory (or everyone) and open a message to them, in Bcc, in their own email app or Gmail. The site itself sends nothing
-- Placeholder dashboard showing the upcoming sections: Finances, Photos, Meeting Minutes
+- Placeholder dashboard showing the upcoming sections: Finances, Meeting Minutes
 - Calendar (no longer a placeholder): approved members see the ranch's Google Calendar, add events, and subscribe from their own calendar app
 - Family Register / Log Book: approved members record visits to the ranch (dates, who came, what they did). Members change only their own entries, admins can change any
 - Ranch Projects: approved members post ranch projects in four groups (Ongoing, Proposed, General Maintenance Reminders, Completed) and move them between groups. Members change only their own projects, admins can change any
+- Photos: approved members start albums, add photos to any album, and add photos to log book visits. The site shows smaller copies without location data, kept in private Supabase storage. Full-size originals go to the ranch's Google Drive. Members change or delete only their own photos, admins can change any
 
 ## One-time setup
 
@@ -25,6 +26,8 @@ Then do the same with `supabase/directory.sql`, which creates the family directo
 Then run `supabase/log-book.sql` the same way, which creates the Family Register / Log Book. Until it has been run, that page says it isn't set up yet and the rest of the site works as usual.
 
 Do the same with `supabase/projects.sql`, which creates the Ranch Projects page. It works the same way until it has been run.
+
+Then `supabase/photos.sql`, which creates the photo albums and their private storage. It needs `supabase/log-book.sql` to have been run first.
 
 ### 3. Get your API keys
 In Supabase, go to **Project Settings > API**. You'll need:
@@ -67,6 +70,17 @@ Supabase's built-in email only reaches the Supabase project's own team, so famil
 1. Add `lonerockranch.org` to the email service, and add the DNS records it shows at the domain's DNS host. Leave click tracking off, because it rewrites the one-time links.
 2. In Supabase, turn on custom SMTP under **Authentication > Emails > SMTP Settings**.
 3. In Supabase, under **Authentication > Emails > Templates**, paste `supabase/email-templates/confirm-signup.html` into **Confirm sign up** and `supabase/email-templates/reset-password.html` into **Reset password**. Their links go to `/auth/confirm`, so they work in any browser, and email scanners can't use them up.
+
+### 11. Connect Google Drive
+Full-size photo originals go to the Google Drive of the ranch's own Google account. The photos page works without this, but then it keeps only the smaller copies. Never commit the account's address or any of these settings.
+
+A service account, like the calendar's, can't be used here, because Google gives those no storage. Instead the ranch's account gives the site permission once, for only the files the site makes (`drive.file`). The Google app must be the **Personal** type: an "External" app left in testing loses its permission after 7 days, and Personal can't be chosen later for an existing app.
+
+1. Signed in to Google as the ranch's account, open https://console.cloud.google.com/auth/overview/personal and create a **Web application** client with the redirect address `https://lonerockranch.org/admin/google-drive/callback`.
+2. In the same project, turn on the **Google Drive API**.
+3. In Vercel, add `GOOGLE_DRIVE_CLIENT_ID` and `GOOGLE_DRIVE_CLIENT_SECRET` for **Production** and **Preview**, then redeploy.
+4. On the site, open **Member Approvals > Photo storage** and choose **Connect Google Drive**. Sign in as the ranch's account. The page then shows a value to save in Vercel as `GOOGLE_DRIVE_REFRESH_TOKEN`. Redeploy again.
+5. Choose **Test the connection** on the same page.
 
 ## How approval works
 1. A family member goes to `/signup`, enters name/email/password
