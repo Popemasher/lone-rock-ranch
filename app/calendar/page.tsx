@@ -15,7 +15,7 @@ import {
   toLocal,
   type CalendarEvent,
 } from "@/lib/calendar/dates";
-import { calendarSettings, feedToken, listEvents } from "@/lib/calendar/google";
+import { explainFailure, feedToken, listEvents, settingsProblem } from "@/lib/calendar/google";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -36,13 +36,15 @@ export default async function CalendarPage({
     typeof asked === "string" && isDay(`${asked}-01`) ? asked : today.slice(0, 7);
   const days = monthDays(month);
 
-  const ready = calendarSettings() !== null;
+  let problem = settingsProblem();
+  const ready = problem === null;
   let events: CalendarEvent[] | null = null;
   if (ready) {
     try {
       events = await listEvents(days[0], days[days.length - 1]);
     } catch (error) {
       console.error(error);
+      problem = explainFailure(error);
     }
   }
   const inMonth = events?.filter(
@@ -78,7 +80,9 @@ export default async function CalendarPage({
           {ready
             ? "The calendar could not be loaded. Please try again later."
             : "The calendar is not connected yet."}
-          {isAdmin && " The setup steps are under \"Connect the Google Calendar\" in the README."}
+          {isAdmin && problem && (
+            <span className="mt-2 block text-ranch-brown">For admins: {problem}</span>
+          )}
         </p>
       ) : (
         <>

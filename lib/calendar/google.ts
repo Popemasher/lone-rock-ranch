@@ -8,18 +8,60 @@ import { addDays, TIME_ZONE, toLocal, type CalendarEvent } from "./dates";
 // public repository.
 type Settings = { calendarId: string; email: string; privateKey: string };
 
-export function calendarSettings(): Settings | null {
+// Either the settings or a plain explanation of what is wrong with them, for
+// admins. The explanation never includes any part of the values.
+function readSettings(): { settings: Settings } | { problem: string } {
   const calendarId = process.env.GOOGLE_CALENDAR_ID?.trim();
-  const json = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
-  if (!calendarId || !json) return null;
-  try {
-    const key = JSON.parse(json);
-    if (!key.client_email || !key.private_key) return null;
-    return { calendarId, email: key.client_email, privateKey: key.private_key };
-  } catch {
-    console.error("GOOGLE_SERVICE_ACCOUNT_JSON is not valid JSON");
-    return null;
+  const json = process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim();
+  const missing = [
+    !calendarId && "GOOGLE_CALENDAR_ID",
+    !json && "GOOGLE_SERVICE_ACCOUNT_JSON",
+  ].filter(Boolean);
+  if (!calendarId || !json) {
+    const where = process.env.VERCEL_ENV === "preview" ? "Preview" : "Production";
+    return {
+      problem: `This build can't see ${missing.join(" or ")}. In Vercel, check that the name is exactly right and that ${where} is ticked, then rebuild.`,
+    };
   }
+  let key;
+  try {
+    key = JSON.parse(json);
+  } catch {
+    return {
+      problem:
+        "GOOGLE_SERVICE_ACCOUNT_JSON is there, but it isn't a complete key file. Paste in everything from the downloaded file, from the first { to the last }.",
+    };
+  }
+  if (typeof key?.client_email !== "string" || typeof key?.private_key !== "string") {
+    return {
+      problem:
+        "GOOGLE_SERVICE_ACCOUNT_JSON is there, but it isn't a service account key file. Use the JSON file downloaded from the service account's Keys page.",
+    };
+  }
+  return { settings: { calendarId, email: key.client_email, privateKey: key.private_key } };
+}
+
+export function calendarSettings(): Settings | null {
+  const result = readSettings();
+  return "settings" in result ? result.settings : null;
+}
+
+export function settingsProblem(): string | null {
+  const result = readSettings();
+  return "problem" in result ? result.problem : null;
+}
+
+// What an admin can do about a failed request to Google.
+export function explainFailure(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (message.startsWith("Google sign-in failed"))
+    return `${message}. Google didn't accept the key file. It may have been deleted, so try making a new one.`;
+  if (message === "Google Calendar request failed (404)")
+    return `${message}. Check the calendar ID, and that the calendar is shared with the service account's email address.`;
+  if (message === "Google Calendar request failed (403)")
+    return `${message}. Check that the Google Calendar API is turned on in the same Google project as the service account, and that the calendar is shared with it.`;
+  if (message.startsWith("Google Calendar request failed")) return `${message}.`;
+  return "The private key in the key file may be damaged, or Google couldn't be reached.";
 }
 
 function settingsOrThrow(): Settings {
