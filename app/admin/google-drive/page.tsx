@@ -6,6 +6,7 @@ import {
   driveConnected,
   driveStatus,
   explainDriveError,
+  missingClientSettings,
 } from "@/lib/photos/drive";
 import CopyBox from "@/components/CopyBox";
 import DriveTest from "@/components/DriveTest";
@@ -72,10 +73,7 @@ export default async function GoogleDrivePage({
             </p>
           </>
         ) : !driveClient() ? (
-          <p>
-            Not set up yet. This build can&apos;t see GOOGLE_DRIVE_CLIENT_ID and
-            GOOGLE_DRIVE_CLIENT_SECRET. Add both in Vercel, then redeploy.
-          </p>
+          <p>Not set up yet. {missingClientSettings()}</p>
         ) : (
           <>
             {status ? (

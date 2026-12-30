@@ -15,6 +15,17 @@ export function driveClient() {
   return id && secret ? { id, secret } : null;
 }
 
+// Which settings this build can't see, for admins. Never includes any values.
+export function missingClientSettings(): string | null {
+  const missing = ["GOOGLE_DRIVE_CLIENT_ID", "GOOGLE_DRIVE_CLIENT_SECRET"].filter(
+    (name) => !process.env[name]?.trim()
+  );
+  if (!missing.length) return null;
+  const where = process.env.VERCEL_ENV === "preview" ? "Preview" : "Production";
+  const build = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
+  return `This ${where} build${build ? ` (${build})` : ""} can't see ${missing.join(" or ")}. In Vercel, check that each name is exactly right and that ${where} is ticked, then redeploy.`;
+}
+
 export function driveConnected(): boolean {
   return Boolean(driveClient() && process.env.GOOGLE_DRIVE_REFRESH_TOKEN?.trim());
 }
