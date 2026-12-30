@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import LogoutButton from "@/components/LogoutButton";
+import PhotoBackground from "@/components/PhotoBackground";
 import Link from "next/link";
 
 const FEATURES = [
@@ -31,7 +32,8 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
-      <div className="mb-8 flex items-center justify-between">
+      <PhotoBackground />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5 shadow">
         <div>
           <h1 className="text-2xl font-bold text-ranch-green">
             Lone Rock Ranch
