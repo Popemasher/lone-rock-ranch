@@ -6,6 +6,7 @@
 - Login
 - Password reset by email
 - Family directory: approved members can search it, admins can add, edit and delete contacts
+- Emailing the family: any member can tick people in the directory (or everyone) and open a message to them, in Bcc, in their own email app or Gmail. The site itself sends nothing
 - Placeholder dashboard showing the upcoming sections: Finances, Calendar, Photos, Bulletin Board, Meeting Minutes, Blog
 - Calendar (no longer a placeholder): approved members see the ranch's Google Calendar, add events, and subscribe from their own calendar app
 

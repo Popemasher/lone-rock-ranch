@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import EmailBar from "@/components/EmailBar";
 import type { Contact } from "@/lib/contacts";
+import { emailOf } from "@/lib/email-links";
 
 const digits = (text: string) => text.replace(/\D/g, "");
 
@@ -34,8 +36,23 @@ export default function ContactList({
   isAdmin: boolean;
 }) {
   const [query, setQuery] = useState("");
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const trimmed = query.trim();
   const shown = trimmed ? contacts.filter((c) => matches(c, trimmed)) : contacts;
+
+  // Ticks stay on while the search changes, so people can be gathered in turns.
+  const selected = contacts.filter((c) => ticked.has(c.id) && emailOf(c));
+  const reachable = shown.filter(emailOf);
+  const allTicked = reachable.length > 0 && reachable.every((c) => ticked.has(c.id));
+
+  function tick(people: Contact[], on: boolean) {
+    const next = new Set(ticked);
+    for (const { id } of people) {
+      if (on) next.add(id);
+      else next.delete(id);
+    }
+    setTicked(next);
+  }
 
   return (
     <>
@@ -48,6 +65,23 @@ export default function ContactList({
         className="mb-4 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-base outline-none focus:border-ranch-green"
       />
 
+      {reachable.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
+          <p className="text-gray-500">
+            To send an email, tick the people you want.
+            {reachable.length < shown.length &&
+              ` No email address for ${shown.length - reachable.length} of these ${shown.length}.`}
+          </p>
+          <button
+            type="button"
+            onClick={() => tick(reachable, !allTicked)}
+            className="rounded-lg border border-ranch-green bg-white px-3 py-2 font-semibold text-ranch-green"
+          >
+            {allTicked ? "Untick" : "Tick"} {trimmed ? `these ${reachable.length}` : "everyone"}
+          </button>
+        </div>
+      )}
+
       {shown.length === 0 ? (
         <p className="rounded-2xl bg-white p-6 text-sm text-gray-500 shadow">
           No one matches &ldquo;{trimmed}&rdquo;.
@@ -57,7 +91,18 @@ export default function ContactList({
           {shown.map((c) => (
             <li key={c.id} className="min-w-0 rounded-2xl bg-white p-5 shadow">
               <div className="flex items-start justify-between gap-3">
-                <h2 className="min-w-0 break-words font-semibold">{c.full_name}</h2>
+                <div className="flex min-w-0 items-start gap-3">
+                  {emailOf(c) && (
+                    <input
+                      type="checkbox"
+                      aria-label={`Email ${c.full_name}`}
+                      checked={ticked.has(c.id)}
+                      onChange={(e) => tick([c], e.target.checked)}
+                      className="mt-0.5 h-5 w-5 shrink-0 accent-ranch-green"
+                    />
+                  )}
+                  <h2 className="min-w-0 break-words font-semibold">{c.full_name}</h2>
+                </div>
                 {isAdmin && (
                   <Link
                     href={`/directory/${c.id}/edit`}
@@ -93,6 +138,10 @@ export default function ContactList({
             </li>
           ))}
         </ul>
+      )}
+
+      {selected.length > 0 && (
+        <EmailBar selected={selected} onClear={() => setTicked(new Set())} />
       )}
     </>
   );
