@@ -4,12 +4,16 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import PhotoBackground from "@/components/PhotoBackground";
 
 export default function ForgotPasswordPage() {
   return (
-    <Suspense fallback={null}>
-      <ForgotPasswordForm />
-    </Suspense>
+    <>
+      <PhotoBackground />
+      <Suspense fallback={null}>
+        <ForgotPasswordForm />
+      </Suspense>
+    </>
   );
 }
 
@@ -42,7 +46,7 @@ function ForgotPasswordForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
+    <div className="flex min-h-screen items-center justify-center px-4 py-8">
       <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-lg">
         <h1 className="text-2xl font-bold text-ranch-green">Reset password</h1>
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import PhotoBackground from "@/components/PhotoBackground";
 
 export default function SignupPage() {
   const [fullName, setFullName] = useState("");
@@ -38,7 +39,8 @@ export default function SignupPage() {
 
   if (submitted) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-4">
+      <div className="flex min-h-screen items-center justify-center px-4 py-8">
+        <PhotoBackground />
         <div className="w-full max-w-sm rounded-2xl bg-white p-8 text-center shadow-lg">
           <h1 className="text-xl font-bold text-ranch-green">Request sent</h1>
           <p className="mt-3 text-sm text-gray-600">
@@ -55,7 +57,8 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
+    <div className="flex min-h-screen items-center justify-center px-4 py-8">
+      <PhotoBackground />
       <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-lg">
         <h1 className="text-2xl font-bold text-ranch-green">Request Access</h1>
         <p className="mb-6 mt-1 text-sm text-gray-500">
