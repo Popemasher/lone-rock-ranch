@@ -4,6 +4,7 @@ import LogoutButton from "@/components/LogoutButton";
 import Link from "next/link";
 
 const FEATURES = [
+  { name: "Family Directory", desc: "Phone numbers, emails and addresses", href: "/directory" },
   { name: "Finances", desc: "Account balances, expenses, donations", href: "#" },
   { name: "Calendar", desc: "Ranch usage schedule", href: "/calendar" },
   { name: "Photos", desc: "Shared family photo albums", href: "#" },
