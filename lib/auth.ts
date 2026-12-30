@@ -18,5 +18,5 @@ export async function requireMember() {
 
   if (!profile || profile.status !== "approved") redirect("/pending");
 
-  return { supabase, isAdmin: profile.is_admin as boolean };
+  return { supabase, userId: user.id, isAdmin: profile.is_admin as boolean };
 }
