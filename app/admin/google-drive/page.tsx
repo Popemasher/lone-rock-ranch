@@ -89,6 +89,12 @@ export default async function GoogleDrivePage({
                 {problem || "Ready to connect."}
               </p>
             )}
+            {!status && (
+              <p className="text-gray-500">
+                Using the Google client that starts with {driveClient()?.id.slice(0, 12)}. Sign in
+                as the account that made it, because Google refuses any other.
+              </p>
+            )}
             {/* A plain link, so the site never opens it ahead of time. */}
             <a
               href="/admin/google-drive/connect"
