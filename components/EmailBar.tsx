@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Contact } from "@/lib/contacts";
+import { displayName, type Contact } from "@/lib/contacts";
 import { addressesOf, gmailHref, mailtoHref } from "@/lib/email-links";
 
 // Stays at the bottom of the screen while people are ticked in the directory.
@@ -31,7 +31,7 @@ export default function EmailBar({
         </button>
       </div>
       <p className="mt-1 max-h-16 overflow-y-auto break-words text-gray-500">
-        {selected.map((c) => c.full_name).join(", ")}
+        {selected.map(displayName).join(", ")}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <a

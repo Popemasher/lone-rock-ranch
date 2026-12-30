@@ -24,14 +24,27 @@ export async function saveContact(
   const tooLong = CONTACT_FIELDS.find((f) => values[f.name].length > f.max);
   if (tooLong) return { error: `${tooLong.label} is too long.`, values };
 
-  const row = Object.fromEntries(
+  const row: Record<string, string | null> = Object.fromEntries(
     Object.entries(values).map(([name, value]) => [name, value || null])
   );
 
   // Asking for the row back shows whether the database really changed one.
-  const { data, error } = id
-    ? await supabase.from("contacts").update(row).eq("id", id).select("id")
-    : await supabase.from("contacts").insert(row).select("id");
+  const save = () =>
+    id
+      ? supabase.from("contacts").update(row).eq("id", id).select("id")
+      : supabase.from("contacts").insert(row).select("id");
+  let { data, error } = await save();
+
+  // PGRST204: the database doesn't have the nickname column yet.
+  if (error?.code === "PGRST204" && error.message.includes("nickname")) {
+    if (values.nickname)
+      return {
+        error: "Nicknames need a database update first: run supabase/directory.sql in Supabase.",
+        values,
+      };
+    delete row.nickname;
+    ({ data, error } = await save());
+  }
 
   if (error || !data?.length)
     return { error: "This contact could not be saved. Please try again.", values };

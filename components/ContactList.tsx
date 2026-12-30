@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import EmailBar from "@/components/EmailBar";
-import type { Contact } from "@/lib/contacts";
+import { CONTACT_FIELDS, displayName, type Contact } from "@/lib/contacts";
 import { emailOf } from "@/lib/email-links";
 
 const digits = (text: string) => text.replace(/\D/g, "");
@@ -13,8 +13,9 @@ const telHref = (phone: string) =>
   `tel:${phone.split(/\s*(?:ext|x)/i)[0].replace(/[^\d+]/g, "")}`;
 
 function matches(contact: Contact, query: string) {
-  const { id: _id, ...fields } = contact;
-  const text = Object.values(fields).filter(Boolean).join(" ").toLowerCase();
+  const text = CONTACT_FIELDS.map((f) => contact[f.name] ?? "")
+    .join(" ")
+    .toLowerCase();
   if (query.toLowerCase().split(/\s+/).every((word) => text.includes(word)))
     return true;
 
@@ -95,18 +96,18 @@ export default function ContactList({
                   {emailOf(c) && (
                     <input
                       type="checkbox"
-                      aria-label={`Email ${c.full_name}`}
+                      aria-label={`Email ${displayName(c)}`}
                       checked={ticked.has(c.id)}
                       onChange={(e) => tick([c], e.target.checked)}
                       className="mt-0.5 h-5 w-5 shrink-0 accent-ranch-green"
                     />
                   )}
-                  <h2 className="min-w-0 break-words font-semibold">{c.full_name}</h2>
+                  <h2 className="min-w-0 break-words font-semibold">{displayName(c)}</h2>
                 </div>
                 {isAdmin && (
                   <Link
                     href={`/directory/${c.id}/edit`}
-                    aria-label={`Edit ${c.full_name}`}
+                    aria-label={`Edit ${displayName(c)}`}
                     className="text-sm text-gray-500 underline"
                   >
                     Edit

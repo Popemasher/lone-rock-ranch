@@ -15,6 +15,10 @@ create table if not exists public.contacts (
   created_at timestamptz not null default now()
 );
 
+-- Shown instead of the first name. Added after the table was first created.
+alter table public.contacts
+  add column if not exists nickname text check (length(nickname) <= 100);
+
 alter table public.contacts enable row level security;
 
 revoke all on public.contacts from anon, authenticated;

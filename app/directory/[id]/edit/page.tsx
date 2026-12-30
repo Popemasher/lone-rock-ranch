@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { requireMember } from "@/lib/auth";
-import { CONTACT_COLUMNS, type Contact } from "@/lib/contacts";
+import { type Contact } from "@/lib/contacts";
 import ContactForm from "@/components/ContactForm";
 import { deleteContact } from "../../actions";
 
@@ -15,7 +15,7 @@ export default async function EditContactPage({
 
   const { data: contact } = await supabase
     .from("contacts")
-    .select(CONTACT_COLUMNS)
+    .select("*")
     .eq("id", id)
     .maybeSingle<Contact>();
   if (!contact) notFound();
