@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { canViewFinances } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import LogoutButton from "@/components/LogoutButton";
 import PhotoBackground from "@/components/PhotoBackground";
@@ -42,6 +43,13 @@ export default async function DashboardPage() {
 
   if (!profile || profile.status !== "approved") redirect("/pending");
 
+  const showFinances = await canViewFinances({
+    supabase,
+    userId: user.id,
+    isAdmin: profile.is_admin,
+  });
+  const features = FEATURES.filter((f) => showFinances || f.href !== "/finances");
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <PhotoBackground />
@@ -68,7 +76,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-        {FEATURES.map((f) => {
+        {features.map((f) => {
           const card = (
             <div className="h-full rounded-2xl bg-white p-5 shadow transition hover:shadow-md">
               <h2 className="font-semibold text-ranch-brown">{f.name}</h2>

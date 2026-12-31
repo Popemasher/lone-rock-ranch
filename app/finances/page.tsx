@@ -32,6 +32,7 @@ export default async function FinancesPage({
     .returns<FinanceMember[]>();
   const members = sortByFamily(await addNames(supabase, data ?? []));
   const mine = members.find((m) => m.profile_id === userId);
+  const allowed = isAdmin || Boolean(mine);
 
   // PGRST205: the database doesn't have the table yet.
   const notSetUp = error?.code === "PGRST205";
@@ -49,7 +50,7 @@ export default async function FinancesPage({
         <LogoutButton />
       </div>
 
-      <RanchFinances supabase={supabase} isAdmin={isAdmin} />
+      {allowed && <RanchFinances supabase={supabase} isAdmin={isAdmin} />}
 
       {error ? (
         <p role="alert" className="rounded-2xl bg-white p-6 text-sm text-red-600 shadow">
@@ -57,6 +58,11 @@ export default async function FinancesPage({
             ? "The private member pages aren't set up yet."
             : "The private member pages could not be loaded. Please try again later."}
           {notSetUp && isAdmin && " They still need their one-time database step in Supabase."}
+        </p>
+      ) : !allowed ? (
+        <p className="rounded-2xl bg-white p-6 text-sm shadow">
+          Only the ranch&apos;s primary members can see the finances. If you are one of them,
+          please ask the ranch administrator to connect your account.
         </p>
       ) : (
         <>
@@ -76,9 +82,8 @@ export default async function FinancesPage({
               </Link>
             ) : (
               <p className="mt-3 text-sm font-medium text-ranch-brown">
-                {isAdmin
-                  ? "Your account isn't connected to a member yet. Connect it in the list below."
-                  : "Your account isn't connected to a page yet. If you are a primary member, please ask the ranch administrator to connect it."}
+                Your account isn&apos;t connected to a member yet. Connect it in the list
+                below.
               </p>
             )}
           </section>

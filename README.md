@@ -11,7 +11,7 @@
 - Calendar (no longer a placeholder): approved members see the ranch's Google Calendar, add events, and subscribe from their own calendar app
 - Family Register / Log Book: approved members record visits to the ranch (dates, who came, what they did). Members change only their own entries, admins can change any
 - Ranch Projects: approved members post ranch projects in four groups (Ongoing, Proposed, General Maintenance Reminders, Completed) and move them between groups. Members change only their own projects, admins can change any
-- Finances starting page: every approved member sees the ranch's account balances, and the yearly budget with what was spent in each category. Only admins can enter or change them, or see individual expenses
+- Finances starting page: only admins and primary members can open Finances. A primary member is an account that an admin has connected to a finance page; for everyone else, Finances isn't on the dashboard. Primary members see the ranch's account balances, and the yearly budget with what was spent in each category. Only admins can enter or change them, or see individual expenses
 - Finances (names use the directory's nicknames): each primary member has a private page with their ownership share, annual contribution and yearly contributions. It opens with their own sign-in, once an admin connects their account to it. Admins see and edit every page; members can't open each other's
 - Xero: an admin can connect the ranch's Xero, view-only, to fill in balances, spending by category and the budget every night
 - Photos: approved members start albums, add photos to any album, and add photos to log book visits. The site shows smaller copies without location data, kept in private Supabase storage. Full-size originals go to the ranch's Google Drive. Members change or delete only their own photos, admins can change any
@@ -32,9 +32,9 @@ Do the same with `supabase/projects.sql`, which creates the Ranch Projects page.
 
 Then `supabase/photos.sql`, which creates the photo albums and their private storage. It needs `supabase/log-book.sql` to have been run first.
 
-Then `supabase/finances.sql`, which creates the Finances pages. It needs `supabase/directory.sql` to have been run first, because it starts with everyone in the directory. Shares and amounts are typed in on the site and live only in the database: never commit them here.
+Then `supabase/finances.sql`, which creates the Finances pages. Add the primary members on the site afterwards. Shares and amounts are typed in on the site and live only in the database: never commit them here.
 
-Then `supabase/budget.sql`, which adds the account balances, budget and spending to the Finances page. Never commit real balances or spending here.
+Then `supabase/budget.sql`, which adds the account balances, budget and spending to the Finances page. It needs `supabase/finances.sql` first. Never commit real balances or spending here.
 
 Then `supabase/xero.sql`, only if you connect Xero (step 12). It needs `supabase/budget.sql` first.
 

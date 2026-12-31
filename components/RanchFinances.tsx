@@ -4,7 +4,7 @@ import { loadBudget, sum, type RanchAccount } from "@/lib/budget";
 import { formatDay } from "@/lib/calendar/dates";
 import { currentYear, formatMoney } from "@/lib/finances";
 
-// The part of the finances page that every approved member sees: the ranch's
+// The part of the finances page that every primary member sees: the ranch's
 // account balances and a summary of this year's budget.
 export default async function RanchFinances({
   supabase,

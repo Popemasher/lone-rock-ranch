@@ -1,6 +1,6 @@
 -- Finances starting page: ranch account balances, the yearly budget, and what
--- was spent. Run this in the Supabase SQL Editor after schema.sql. It is safe
--- to run again: it keeps everything already entered and replaces the rules.
+-- was spent. Run this in the Supabase SQL Editor after finances.sql. It is
+-- safe to run again: it keeps everything already entered and replaces the rules.
 --
 -- This repository is public. Never put real balances or spending in this file.
 
@@ -45,29 +45,15 @@ revoke all on public.ranch_accounts, public.budget_items, public.expenses
 grant select, insert, update, delete
   on public.ranch_accounts, public.budget_items, public.expenses to authenticated;
 
--- The same function as in directory.sql, so either file can be run first.
-create or replace function private.is_approved()
-returns boolean
-language sql
-stable
-security definer set search_path = ''
-as $$
-  select exists (
-    select 1 from public.profiles
-    where id = auth.uid() and status = 'approved'
-  );
-$$;
-
-revoke all on function private.is_approved() from public;
-grant execute on function private.is_approved() to authenticated;
-
--- Approved members can see the balances and the budget. Only admins can change
+-- Primary members can see the balances and the budget. Only admins can change
 -- anything, or see individual expenses.
+-- An earlier version of this file let every approved member see these.
 drop policy if exists "Approved members can view accounts" on public.ranch_accounts;
-create policy "Approved members can view accounts"
+drop policy if exists "Primary members can view accounts" on public.ranch_accounts;
+create policy "Primary members can view accounts"
   on public.ranch_accounts for select
   to authenticated
-  using (private.is_approved());
+  using (private.can_view_finances());
 
 drop policy if exists "Admins can change accounts" on public.ranch_accounts;
 create policy "Admins can change accounts"
@@ -77,10 +63,11 @@ create policy "Admins can change accounts"
   with check (private.is_admin());
 
 drop policy if exists "Approved members can view the budget" on public.budget_items;
-create policy "Approved members can view the budget"
+drop policy if exists "Primary members can view the budget" on public.budget_items;
+create policy "Primary members can view the budget"
   on public.budget_items for select
   to authenticated
-  using (private.is_approved());
+  using (private.can_view_finances());
 
 drop policy if exists "Admins can change the budget" on public.budget_items;
 create policy "Admins can change the budget"
@@ -99,7 +86,7 @@ create policy "Admins can change spending"
   using (private.is_admin())
   with check (private.is_admin());
 
--- What was spent in each budget category, for every approved member. Members
+-- What was spent in each budget category, for every primary member. Members
 -- can't read the expenses themselves, so this adds them up with the owner's
 -- rights and returns only the totals. A null id is spending outside the budget.
 create or replace function public.spending_totals(p_year integer)
@@ -110,7 +97,7 @@ security definer set search_path = ''
 as $$
   select e.budget_item_id, sum(e.amount)
   from public.expenses e
-  where e.year = p_year and private.is_approved()
+  where e.year = p_year and private.can_view_finances()
   group by e.budget_item_id;
 $$;
 
