@@ -1,6 +1,6 @@
 -- Finances: a private page for each primary member. Run this in the Supabase
--- SQL Editor after schema.sql and directory.sql. It is safe to run again: it
--- keeps everything already entered and replaces the rules.
+-- SQL Editor after schema.sql. It is safe to run again: it keeps everything
+-- already entered and replaces the rules.
 --
 -- This repository is public. Never put real names, shares or amounts in this file.
 
@@ -44,6 +44,25 @@ $$;
 
 revoke all on function private.is_approved() from public;
 grant execute on function private.is_approved() to authenticated;
+
+-- May the signed-in user see the ranch's balances, budget and spending? Only
+-- admins, and approved accounts that an admin has connected to a page above.
+-- Other approved members of the site can't. budget.sql and xero.sql use this.
+create or replace function private.can_view_finances()
+returns boolean
+language sql
+stable
+security definer set search_path = ''
+as $$
+  select private.is_admin() or (
+    private.is_approved() and exists (
+      select 1 from public.finance_members where profile_id = auth.uid()
+    )
+  );
+$$;
+
+revoke all on function private.can_view_finances() from public;
+grant execute on function private.can_view_finances() to authenticated;
 
 -- Members can read only the page connected to their own account, and can't
 -- change anything. Admins can read and change every page.
@@ -141,10 +160,8 @@ $$;
 revoke all on function public.save_finance_amounts(integer, jsonb) from public, anon;
 grant execute on function public.save_finance_amounts(integer, jsonb) to authenticated;
 
--- The first time, start with everyone in the family directory.
-insert into public.finance_members (full_name, email)
-select full_name, email from public.contacts
-where not exists (select 1 from public.finance_members);
+-- Add the primary members on the site: Finances > Add a member. The family
+-- directory also lists people who aren't primary members, so don't copy it here.
 
 -- Tell the site's data service about the new tables right away.
 notify pgrst, 'reload schema';

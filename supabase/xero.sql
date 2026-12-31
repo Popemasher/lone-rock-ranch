@@ -33,7 +33,7 @@ create unique index if not exists budget_items_xero_account
   on public.budget_items (year, xero_account_id);
 
 -- What Xero says was spent in each category. These are totals only, so every
--- approved member may read them. Only the site's server can change them.
+-- primary member may read them. Only the site's server can change them.
 create table if not exists public.xero_spending (
   budget_item_id uuid primary key,
   year integer not null,
@@ -48,11 +48,13 @@ alter table public.xero_spending enable row level security;
 revoke all on public.xero_spending from anon, authenticated;
 grant select on public.xero_spending to authenticated;
 
+-- An earlier version of this file let every approved member read them.
 drop policy if exists "Approved members can view Xero spending" on public.xero_spending;
-create policy "Approved members can view Xero spending"
+drop policy if exists "Primary members can view Xero spending" on public.xero_spending;
+create policy "Primary members can view Xero spending"
   on public.xero_spending for select
   to authenticated
-  using (private.is_approved());
+  using (private.can_view_finances());
 
 -- Saves one night's figures in one step, so they are never half saved.
 --   p_accounts: [{ "id": Xero account, "balance": 1.00 }]

@@ -31,7 +31,7 @@ export const MAX_BALANCE = 99_999_999_999;
 
 export type SpendingTotal = { budget_item_id: string | null; spent: number };
 
-// The budget and what was spent in each category, which every member may see.
+// The budget and what was spent in each category, which every primary member may see.
 export async function loadBudget(supabase: Supabase, year: number) {
   const [items, typed, xero] = await Promise.all([
     supabase

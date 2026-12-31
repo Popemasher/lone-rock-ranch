@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { requireMember } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { canViewFinances, requireMember } from "@/lib/auth";
 import { loadBudget, loadExpenses, sum } from "@/lib/budget";
 import { formatDay } from "@/lib/calendar/dates";
 import { currentYear, formatMoney, readYear } from "@/lib/finances";
@@ -10,7 +11,10 @@ export default async function BudgetPage({
 }: {
   searchParams: Promise<{ year?: string | string[] }>;
 }) {
-  const { supabase, isAdmin } = await requireMember();
+  const member = await requireMember();
+  // That page explains who can see the finances.
+  if (!(await canViewFinances(member))) redirect("/finances");
+  const { supabase, isAdmin } = member;
   const year = readYear((await searchParams).year) ?? currentYear();
   const { items, totals, fromXero, error } = await loadBudget(supabase, year);
   // Members see only the totals. The database refuses to list expenses to them.
