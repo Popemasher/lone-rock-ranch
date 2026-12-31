@@ -6,7 +6,11 @@ import Link from "next/link";
 
 const FEATURES = [
   { name: "Family Directory", desc: "Phone numbers, emails and addresses", href: "/directory" },
-  { name: "Finances", desc: "Account balances, expenses, donations", href: "#" },
+  {
+    name: "Finances",
+    desc: "Your private page: ownership share and yearly contributions",
+    href: "/finances",
+  },
   { name: "Calendar", desc: "Ranch usage schedule", href: "/calendar" },
   { name: "Photos", desc: "Shared family photo albums", href: "/photos" },
   {
