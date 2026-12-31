@@ -13,7 +13,7 @@ export type Contact = {
 
 // The name to show: a nickname takes the place of the first name, so
 // "Rebecca Example" with the nickname "Becky" is "Becky Example".
-export function displayName({ full_name, nickname }: Contact) {
+export function displayName({ full_name, nickname }: Pick<Contact, "full_name" | "nickname">) {
   const [first, ...rest] = full_name.trim().split(/\s+/);
   return [nickname?.trim() || first, ...rest].join(" ");
 }
