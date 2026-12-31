@@ -7,6 +7,7 @@
 - Password reset by email
 - Family directory: approved members can search it, admins can add, edit and delete contacts
 - Emailing the family: any member can tick people in the directory (or everyone) and open a message to them, in Bcc, in their own email app or Gmail. The site itself sends nothing
+- Announcements: admins write short announcements, which every approved member sees at the top of the dashboard until the last day the admin chose. Nothing is emailed
 - Placeholder dashboard showing the upcoming section: Meeting Minutes
 - Calendar (no longer a placeholder): approved members see the ranch's Google Calendar, add events, and subscribe from their own calendar app
 - Family Register / Log Book: approved members record visits to the ranch (dates, who came, what they did). Members change only their own entries, admins can change any
@@ -42,6 +43,8 @@ Then `supabase/ranch-info.sql`, which creates the Ranch Info and Emergencies pag
 Then `supabase/finances.sql`, which creates the Finances pages. Add the primary members on the site afterwards. Shares and amounts are typed in on the site and live only in the database: never commit them here.
 
 Then `supabase/budget.sql`, which adds the account balances, budget and spending to the Finances page. It needs `supabase/finances.sql` first. Never commit real balances or spending here.
+
+Then `supabase/announcements.sql`, which creates the dashboard's announcements. Never commit real announcements here.
 
 Then `supabase/xero.sql`, only if you connect Xero (step 12). It needs `supabase/budget.sql` first.
 

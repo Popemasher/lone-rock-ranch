@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { canViewFinances } from "@/lib/auth";
+import { today, type Announcement } from "@/lib/announcements";
 import { createClient } from "@/lib/supabase/server";
+import Announcements from "@/components/Announcements";
 import LogoutButton from "@/components/LogoutButton";
 import PhotoBackground from "@/components/PhotoBackground";
 import Link from "next/link";
@@ -53,11 +55,18 @@ export default async function DashboardPage() {
 
   if (!profile || profile.status !== "approved") redirect("/pending");
 
-  const showFinances = await canViewFinances({
-    supabase,
-    userId: user.id,
-    isAdmin: profile.is_admin,
-  });
+  const [showFinances, { data: announcements, error }] = await Promise.all([
+    canViewFinances({ supabase, userId: user.id, isAdmin: profile.is_admin }),
+    supabase
+      .from("announcements")
+      .select("*")
+      .or(`show_until.is.null,show_until.gte.${today()}`)
+      .order("created_at", { ascending: false })
+      .returns<Announcement[]>(),
+  ]);
+  // The rest of the dashboard works without announcements. PGRST205: the
+  // database doesn't have the table yet.
+  if (error && error.code !== "PGRST205") console.error(error);
   const features = FEATURES.filter((f) => showFinances || f.href !== "/finances");
 
   return (
@@ -72,18 +81,28 @@ export default async function DashboardPage() {
             Welcome, {profile.full_name || user.email}
           </p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {profile.is_admin && (
-            <Link
-              href="/admin"
-              className="text-sm font-semibold text-ranch-gold underline"
-            >
-              Member Approvals
-            </Link>
+            <>
+              <Link
+                href="/announcements"
+                className="text-sm font-semibold text-ranch-gold underline"
+              >
+                Announcements
+              </Link>
+              <Link
+                href="/admin"
+                className="text-sm font-semibold text-ranch-gold underline"
+              >
+                Member Approvals
+              </Link>
+            </>
           )}
           <LogoutButton />
         </div>
       </div>
+
+      <Announcements announcements={announcements ?? []} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
         {features.map((f) => {
