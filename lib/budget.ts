@@ -8,6 +8,8 @@ export type RanchAccount = {
   balance: number | null;
   as_of: string | null;
   position: number;
+  // Set when Xero keeps this balance up to date.
+  xero_account_id?: string | null;
 };
 
 export type BudgetItem = { id: string; year: number; category: string; amount: number };
@@ -31,7 +33,7 @@ export type SpendingTotal = { budget_item_id: string | null; spent: number };
 
 // The budget and what was spent in each category, which every member may see.
 export async function loadBudget(supabase: Supabase, year: number) {
-  const [items, totals] = await Promise.all([
+  const [items, typed, xero] = await Promise.all([
     supabase
       .from("budget_items")
       .select("*")
@@ -39,11 +41,22 @@ export async function loadBudget(supabase: Supabase, year: number) {
       .order("category", { ascending: true })
       .returns<BudgetItem[]>(),
     supabase.rpc("spending_totals", { p_year: year }).returns<SpendingTotal[]>(),
+    supabase
+      .from("xero_spending")
+      .select("budget_item_id, spent:amount")
+      .eq("year", year)
+      .returns<SpendingTotal[]>(),
   ]);
+  // PGRST205: the Xero tables aren't set up, so all spending is typed in.
+  const xeroError = xero.error?.code === "PGRST205" ? null : xero.error;
+  // Once Xero has spending for a year, typed-in spending no longer counts, or
+  // the same money would be counted twice.
+  const fromXero = Boolean(xero.data?.length);
   return {
-    error: items.error || totals.error,
+    error: items.error || typed.error || xeroError,
     items: items.data ?? [],
-    totals: (totals.data ?? []) as SpendingTotal[],
+    totals: ((fromXero ? xero.data : typed.data) ?? []) as SpendingTotal[],
+    fromXero,
   };
 }
 

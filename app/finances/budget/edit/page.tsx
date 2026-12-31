@@ -31,7 +31,8 @@ export default async function EditBudgetPage({
       <p className="my-3 text-sm text-gray-600">
         {copied.length > 0 &&
           `These lines are copied from ${year - 1}. Change what you need, then save. `}
-        To remove a line, empty both of its boxes.
+        To remove a line, empty both of its boxes. If Xero is connected, categories with spending
+        come back at the next update, and amounts from a Xero budget replace the ones typed here.
       </p>
       <BudgetForm
         key={year}

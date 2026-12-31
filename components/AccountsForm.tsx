@@ -15,8 +15,9 @@ export default function AccountsForm({
   accounts: RanchAccount[];
   today: string;
 }) {
+  // Xero keeps the others up to date.
   const [rows, setRows] = useState(
-    accounts.map((a) => ({
+    accounts.filter((a) => !a.xero_account_id).map((a) => ({
       id: a.id,
       name: a.name,
       balance: String(a.balance ?? ""),

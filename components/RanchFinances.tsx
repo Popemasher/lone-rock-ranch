@@ -43,9 +43,10 @@ export default async function RanchFinances({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-bold text-ranch-brown">Ranch accounts</h2>
           {isAdmin && (
-            <Link href="/finances/accounts" className="text-sm text-gray-500 underline">
-              Update balances
-            </Link>
+            <div className="flex gap-4 text-sm text-gray-500 underline">
+              <Link href="/finances/accounts">Update balances</Link>
+              <Link href="/admin/xero">Xero</Link>
+            </div>
           )}
         </div>
         <Figures

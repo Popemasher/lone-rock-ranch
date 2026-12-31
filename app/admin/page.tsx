@@ -48,6 +48,9 @@ export default async function AdminPage() {
           <Link href="/admin/google-drive" className="text-sm text-gray-500 underline">
             Photo storage
           </Link>
+          <Link href="/admin/xero" className="text-sm text-gray-500 underline">
+            Xero
+          </Link>
           <LogoutButton />
         </div>
       </div>
