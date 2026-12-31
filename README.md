@@ -15,6 +15,7 @@
 - Finances (names use the directory's nicknames): each primary member has a private page with their ownership share, annual contribution and yearly contributions. It opens with their own sign-in, once an admin connects their account to it. Admins see and edit every page; members can't open each other's
 - Xero: an admin can connect the ranch's Xero, view-only, to fill in balances, spending by category and the budget every night
 - Photos: approved members start albums, add photos to any album, and add photos to log book visits. The site shows smaller copies without location data, kept in private Supabase storage. Full-size originals go to the ranch's Google Drive. Members change or delete only their own photos, admins can change any
+- Important Documents: every approved member can open the ranch's documents, such as the LLC agreement. Only admins can add, replace or delete them. Files are kept in private Supabase storage
 
 ## One-time setup
 
@@ -31,6 +32,8 @@ Then run `supabase/log-book.sql` the same way, which creates the Family Register
 Do the same with `supabase/projects.sql`, which creates the Ranch Projects page. It works the same way until it has been run.
 
 Then `supabase/photos.sql`, which creates the photo albums and their private storage. It needs `supabase/log-book.sql` to have been run first.
+
+Then `supabase/documents.sql`, which creates the Important Documents page and its private storage. Add the documents on the site afterwards: never commit them here.
 
 Then `supabase/finances.sql`, which creates the Finances pages. Add the primary members on the site afterwards. Shares and amounts are typed in on the site and live only in the database: never commit them here.
 

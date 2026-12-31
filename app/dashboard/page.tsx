@@ -21,6 +21,11 @@ const FEATURES = [
   },
   { name: "Meeting Minutes", desc: "Records of family meetings", href: "#" },
   {
+    name: "Important Documents",
+    desc: "The LLC agreement and other ranch papers",
+    href: "/documents",
+  },
+  {
     name: "Family Register / Log Book",
     desc: "Who visited the ranch, when, and what they did",
     href: "/log-book",
