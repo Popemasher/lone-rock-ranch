@@ -9,6 +9,9 @@ export type FinanceMember = {
   annual_contribution: number | null;
 };
 
+// "name" is the one to show: it has the nickname, if there is one.
+export type NamedMember = FinanceMember & { name: string };
+
 export type Contribution = { member_id: string; year: number; amount: number };
 
 export type Account = { id: string; full_name: string | null; email: string };
@@ -61,10 +64,10 @@ export function parseNumber(
 export const MAX_AMOUNT = 999_999_999;
 
 // Keeps families together by sorting on the last word of the name.
-export function sortByFamily<T extends { full_name: string }>(members: T[]): T[] {
-  const lastName = (m: T) => m.full_name.trim().split(/\s+/).pop()!;
+export function sortByFamily(members: NamedMember[]): NamedMember[] {
+  const lastName = (m: NamedMember) => m.name.trim().split(/\s+/).pop()!;
   return [...members].sort(
     (a, b) =>
-      lastName(a).localeCompare(lastName(b)) || a.full_name.localeCompare(b.full_name)
+      lastName(a).localeCompare(lastName(b)) || a.name.localeCompare(b.name)
   );
 }

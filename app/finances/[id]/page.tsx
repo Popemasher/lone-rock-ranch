@@ -8,6 +8,7 @@ import {
   type Contribution,
   type FinanceMember,
 } from "@/lib/finances";
+import { addNames } from "@/lib/finance-names";
 import LogoutButton from "@/components/LogoutButton";
 
 export default async function FinanceMemberPage({
@@ -26,6 +27,7 @@ export default async function FinanceMemberPage({
     .eq("id", id)
     .maybeSingle<FinanceMember>();
   if (!member) notFound();
+  const [{ name }] = await addNames(supabase, [member]);
 
   const { data: contributions, error } = await supabase
     .from("finance_contributions")
@@ -39,7 +41,7 @@ export default async function FinanceMemberPage({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="break-words text-2xl font-bold text-ranch-green">
-            {member.full_name}
+            {name}
           </h1>
           <Link href="/finances" className="text-sm text-gray-500 underline">
             Back to finances

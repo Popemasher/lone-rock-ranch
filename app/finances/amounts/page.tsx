@@ -7,6 +7,7 @@ import {
   type Contribution,
   type FinanceMember,
 } from "@/lib/finances";
+import { addNames } from "@/lib/finance-names";
 import AmountsForm from "@/components/AmountsForm";
 
 export default async function AmountsPage({
@@ -46,7 +47,7 @@ export default async function AmountsPage({
         <AmountsForm
           key={year}
           year={year}
-          members={sortByFamily(members.data)}
+          members={sortByFamily(await addNames(supabase, members.data))}
           contributions={contributions.data}
         />
       )}

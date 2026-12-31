@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { saveAmounts, type AmountsFormState } from "@/app/finances/actions";
-import type { Contribution, FinanceMember } from "@/lib/finances";
+import type { Contribution, NamedMember } from "@/lib/finances";
 
 export default function AmountsForm({
   year,
@@ -10,14 +10,14 @@ export default function AmountsForm({
   contributions,
 }: {
   year: number;
-  members: FinanceMember[];
+  members: NamedMember[];
   contributions: Contribution[];
 }) {
   const [state, formAction, saving] = useActionState<AmountsFormState, FormData>(
     saveAmounts.bind(
       null,
       year,
-      members.map((m) => ({ id: m.id, name: m.full_name }))
+      members.map((m) => ({ id: m.id, name: m.name }))
     ),
     { error: "", saved: false, values: null }
   );
@@ -25,7 +25,7 @@ export default function AmountsForm({
   const amounts = new Map(contributions.map((c) => [c.member_id, c.amount]));
   const box = (
     field: string,
-    member: FinanceMember,
+    member: NamedMember,
     label: string,
     stored: number | null | undefined
   ) => {
@@ -34,7 +34,7 @@ export default function AmountsForm({
       <td className="py-1 pl-2">
         <input
           name={name}
-          aria-label={`${member.full_name}, ${label}`}
+          aria-label={`${member.name}, ${label}`}
           inputMode="decimal"
           autoComplete="off"
           defaultValue={state.values?.[name] ?? stored ?? ""}
@@ -61,7 +61,7 @@ export default function AmountsForm({
           <tbody>
             {members.map((member) => (
               <tr key={member.id}>
-                <th scope="row" className="py-1 font-medium sm:whitespace-nowrap">{member.full_name}</th>
+                <th scope="row" className="py-1 font-medium sm:whitespace-nowrap">{member.name}</th>
                 {box("percent", member, "ownership percentage", member.ownership_percent)}
                 {box("annual", member, "annual amount", member.annual_contribution)}
                 {box("amount", member, `contributed in ${year}`, amounts.get(member.id))}

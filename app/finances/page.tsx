@@ -9,7 +9,9 @@ import {
   type Account,
   type Contribution,
   type FinanceMember,
+  type NamedMember,
 } from "@/lib/finances";
+import { addNames } from "@/lib/finance-names";
 import LogoutButton from "@/components/LogoutButton";
 import PhotoBackground from "@/components/PhotoBackground";
 import { connectAccount } from "./actions";
@@ -27,7 +29,7 @@ export default async function FinancesPage({
     .from("finance_members")
     .select("*")
     .returns<FinanceMember[]>();
-  const members = sortByFamily(data ?? []);
+  const members = sortByFamily(await addNames(supabase, data ?? []));
   const mine = members.find((m) => m.profile_id === userId);
 
   // PGRST205: the database doesn't have the table yet.
@@ -90,7 +92,7 @@ async function AllMembers({
   year,
 }: {
   supabase: Awaited<ReturnType<typeof requireMember>>["supabase"];
-  members: FinanceMember[];
+  members: NamedMember[];
   year: number;
 }) {
   const [contributions, accounts] = await Promise.all([
@@ -182,7 +184,7 @@ async function AllMembers({
                       href={`/finances/${member.id}`}
                       className="text-ranch-green underline"
                     >
-                      {member.full_name}
+                      {member.name}
                     </Link>
                   </th>
                   <Cell text={formatPercent(member.ownership_percent)} />

@@ -31,7 +31,10 @@ export default function FinanceMemberForm({
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <label className="text-sm font-medium">
-        Name
+        Full name
+        <span className="block text-xs font-normal text-gray-500">
+          Nicknames come from the family directory.
+        </span>
         <input
           name="full_name"
           maxLength={MAX_NAME}

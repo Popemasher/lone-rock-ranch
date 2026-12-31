@@ -11,7 +11,7 @@
 - Calendar (no longer a placeholder): approved members see the ranch's Google Calendar, add events, and subscribe from their own calendar app
 - Family Register / Log Book: approved members record visits to the ranch (dates, who came, what they did). Members change only their own entries, admins can change any
 - Ranch Projects: approved members post ranch projects in four groups (Ongoing, Proposed, General Maintenance Reminders, Completed) and move them between groups. Members change only their own projects, admins can change any
-- Finances: each primary member has a private page with their ownership share, annual contribution and yearly contributions. It opens with their own sign-in, once an admin connects their account to it. Admins see and edit every page; members can't open each other's
+- Finances (names use the directory's nicknames): each primary member has a private page with their ownership share, annual contribution and yearly contributions. It opens with their own sign-in, once an admin connects their account to it. Admins see and edit every page; members can't open each other's
 - Photos: approved members start albums, add photos to any album, and add photos to log book visits. The site shows smaller copies without location data, kept in private Supabase storage. Full-size originals go to the ranch's Google Drive. Members change or delete only their own photos, admins can change any
 
 ## One-time setup
