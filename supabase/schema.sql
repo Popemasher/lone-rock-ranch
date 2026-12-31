@@ -11,6 +11,11 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
+-- An optional short name to show on what a member posts, instead of full_name.
+-- Like is_admin, set it in the Supabase Table Editor.
+alter table public.profiles add column if not exists signature text
+  check (btrim(signature) <> '' and length(signature) <= 50);
+
 alter table public.profiles enable row level security;
 
 -- Signed-in members can only read rows and change the status column, and the

@@ -47,14 +47,14 @@ export async function createEvent(
   if (!user) redirect("/login");
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name")
+    .select("*")
     .eq("id", user.id)
     .single();
 
   try {
     await addEvent(
       { ...values, lastDay },
-      { id: user.id, name: profile?.full_name || "a family member" }
+      { id: user.id, name: profile?.signature || profile?.full_name || "a family member" }
     );
   } catch (error) {
     console.error(error);
