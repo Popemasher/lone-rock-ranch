@@ -13,6 +13,7 @@
 - Ranch Projects: approved members post ranch projects in four groups (Ongoing, Proposed, General Maintenance Reminders, Completed) and move them between groups. Members change only their own projects, admins can change any
 - Finances starting page: every approved member sees the ranch's account balances, and the yearly budget with what was spent in each category. Only admins can enter or change them, or see individual expenses
 - Finances (names use the directory's nicknames): each primary member has a private page with their ownership share, annual contribution and yearly contributions. It opens with their own sign-in, once an admin connects their account to it. Admins see and edit every page; members can't open each other's
+- Xero: an admin can connect the ranch's Xero, view-only, to fill in balances, spending by category and the budget every night
 - Photos: approved members start albums, add photos to any album, and add photos to log book visits. The site shows smaller copies without location data, kept in private Supabase storage. Full-size originals go to the ranch's Google Drive. Members change or delete only their own photos, admins can change any
 
 ## One-time setup
@@ -34,6 +35,8 @@ Then `supabase/photos.sql`, which creates the photo albums and their private sto
 Then `supabase/finances.sql`, which creates the Finances pages. It needs `supabase/directory.sql` to have been run first, because it starts with everyone in the directory. Shares and amounts are typed in on the site and live only in the database: never commit them here.
 
 Then `supabase/budget.sql`, which adds the account balances, budget and spending to the Finances page. Never commit real balances or spending here.
+
+Then `supabase/xero.sql`, only if you connect Xero (step 12). It needs `supabase/budget.sql` first.
 
 ### 3. Get your API keys
 In Supabase, go to **Project Settings > API**. You'll need:
@@ -87,6 +90,16 @@ A service account, like the calendar's, can't be used here, because Google gives
 3. In Vercel, add `GOOGLE_DRIVE_CLIENT_ID` and `GOOGLE_DRIVE_CLIENT_SECRET` for **Production** and **Preview**, then redeploy. The ID is the one that ends in `.apps.googleusercontent.com`.
 4. On the site, open **Member Approvals > Photo storage** and choose **Connect Google Drive**. Sign in as the ranch's account. The page then shows a value to save in Vercel as `GOOGLE_DRIVE_REFRESH_TOKEN`. Redeploy again.
 5. Choose **Test the connection** on the same page.
+
+### 12. Connect Xero
+Once a night the site copies bank balances, spending by category and, if chosen, the budget from Xero. It asks only for read permissions. Individual expenses are never copied. Never commit any of these settings.
+
+1. In Supabase, run `supabase/xero.sql` in the SQL Editor. Under **Settings > API Keys**, create or copy a **secret key** (`sb_secret_...`). It opens the whole database, so it belongs only in Vercel.
+2. At https://developer.xero.com/app/manage, create a web app for just your own organization. Add the redirect address `https://lonerockranch.org/admin/xero/callback`, then generate a client secret.
+3. In Vercel, add `XERO_CLIENT_ID`, `XERO_CLIENT_SECRET` and `SUPABASE_SECRET_KEY` for **Production** and **Preview**, then redeploy.
+4. On the site, open **Finances > Xero**, choose **Connect Xero**, then choose which Xero account feeds each balance.
+
+Vercel opens `/api/xero-nightly` every night, on the live site only (`vercel.json`). Xero's permission lasts as long as it is used at least once every 60 days. Spending is on a cash basis, for calendar years.
 
 ## How approval works
 1. A family member goes to `/signup`, enters name/email/password

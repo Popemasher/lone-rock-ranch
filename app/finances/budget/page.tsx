@@ -12,7 +12,7 @@ export default async function BudgetPage({
 }) {
   const { supabase, isAdmin } = await requireMember();
   const year = readYear((await searchParams).year) ?? currentYear();
-  const { items, totals, error } = await loadBudget(supabase, year);
+  const { items, totals, fromXero, error } = await loadBudget(supabase, year);
   // Members see only the totals. The database refuses to list expenses to them.
   const expenses = isAdmin && !error ? await loadExpenses(supabase, year) : [];
 
@@ -104,15 +104,19 @@ export default async function BudgetPage({
                   What the money was spent on{" "}
                   <span className="text-sm font-normal text-gray-500">{expenses.length}</span>
                 </h2>
-                <Link
-                  href="/finances/spending/new"
-                  className="rounded-lg bg-ranch-green px-3 py-2 text-sm font-semibold text-white hover:bg-green-800"
-                >
-                  Add spending
-                </Link>
+                {!fromXero && (
+                  <Link
+                    href="/finances/spending/new"
+                    className="rounded-lg bg-ranch-green px-3 py-2 text-sm font-semibold text-white hover:bg-green-800"
+                  >
+                    Add spending
+                  </Link>
+                )}
               </div>
               <p className="mb-2 text-sm text-gray-500">
-                Only administrators see this list. Members see the totals by category above.
+                {fromXero
+                  ? "The totals above come from Xero, where you can see each expense. Anything listed here was typed in earlier and isn't counted."
+                  : "Only administrators see this list. Members see the totals by category above."}
               </p>
               {!expenses.length ? (
                 <p className="text-sm text-gray-500">No spending entered for {year} yet.</p>
