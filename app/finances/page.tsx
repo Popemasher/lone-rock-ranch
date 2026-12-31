@@ -13,6 +13,7 @@ import {
 } from "@/lib/finances";
 import { addNames } from "@/lib/finance-names";
 import LogoutButton from "@/components/LogoutButton";
+import RanchFinances from "@/components/RanchFinances";
 import PhotoBackground from "@/components/PhotoBackground";
 import { connectAccount } from "./actions";
 
@@ -48,11 +49,13 @@ export default async function FinancesPage({
         <LogoutButton />
       </div>
 
+      <RanchFinances supabase={supabase} isAdmin={isAdmin} />
+
       {error ? (
         <p role="alert" className="rounded-2xl bg-white p-6 text-sm text-red-600 shadow">
           {notSetUp
-            ? "The finances pages aren't set up yet."
-            : "The finances could not be loaded. Please try again later."}
+            ? "The private member pages aren't set up yet."
+            : "The private member pages could not be loaded. Please try again later."}
           {notSetUp && isAdmin && " They still need their one-time database step in Supabase."}
         </p>
       ) : (

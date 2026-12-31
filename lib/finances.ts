@@ -71,3 +71,15 @@ export function sortByFamily(members: NamedMember[]): NamedMember[] {
       lastName(a).localeCompare(lastName(b)) || a.name.localeCompare(b.name)
   );
 }
+
+// Like parseNumber, but a leading minus sign is allowed.
+export function parseSigned(
+  text: string,
+  decimals: number,
+  max: number
+): number | null | undefined {
+  const [, minus, rest] = text.trim().match(/^(-?)([^]*)$/)!;
+  const value = parseNumber(rest, decimals, max);
+  if (!minus) return value;
+  return value == null ? undefined : -value;
+}

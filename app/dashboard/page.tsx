@@ -8,7 +8,7 @@ const FEATURES = [
   { name: "Family Directory", desc: "Phone numbers, emails and addresses", href: "/directory" },
   {
     name: "Finances",
-    desc: "Your private page: ownership share and yearly contributions",
+    desc: "Account balances, the yearly budget, and your private page",
     href: "/finances",
   },
   { name: "Calendar", desc: "Ranch usage schedule", href: "/calendar" },
