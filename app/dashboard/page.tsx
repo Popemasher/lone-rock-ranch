@@ -6,6 +6,11 @@ import PhotoBackground from "@/components/PhotoBackground";
 import Link from "next/link";
 
 const FEATURES = [
+  {
+    name: "Ranch Info and Emergencies",
+    desc: "Who to call, directions, the gate, Wi-Fi, and opening and closing the house",
+    href: "/ranch-info",
+  },
   { name: "Family Directory", desc: "Phone numbers, emails and addresses", href: "/directory" },
   {
     name: "Finances",
