@@ -10,6 +10,7 @@ import {
 } from "@/lib/finances";
 import { addNames } from "@/lib/finance-names";
 import LogoutButton from "@/components/LogoutButton";
+import MemberNumbersForm from "@/components/MemberNumbersForm";
 
 export default async function FinanceMemberPage({
   params,
@@ -27,7 +28,7 @@ export default async function FinanceMemberPage({
     .eq("id", id)
     .maybeSingle<FinanceMember>();
   if (!member) notFound();
-  const [{ name }] = await addNames(supabase, [member]);
+  const [named] = await addNames(supabase, [member]);
 
   const { data: contributions, error } = await supabase
     .from("finance_contributions")
@@ -41,7 +42,7 @@ export default async function FinanceMemberPage({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="break-words text-2xl font-bold text-ranch-green">
-            {name}
+            {named.name}
           </h1>
           <Link href="/finances" className="text-sm text-gray-500 underline">
             Back to finances
@@ -109,10 +110,19 @@ export default async function FinanceMemberPage({
         )}
       </section>
 
+      {isAdmin && !error && (
+        <MemberNumbersForm
+          key={member.id}
+          member={named}
+          contributions={contributions}
+          thisYear={currentYear()}
+        />
+      )}
+
       {isAdmin && (
         <p className="mt-4 flex flex-wrap gap-4 text-sm text-gray-500">
           <Link href={`/finances/amounts?year=${currentYear()}`} className="underline">
-            Enter amounts
+            Enter everyone&apos;s amounts
           </Link>
           <Link href={`/finances/${member.id}/edit`} className="underline">
             Change name or account
