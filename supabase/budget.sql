@@ -61,7 +61,8 @@ $$;
 revoke all on function private.is_approved() from public;
 grant execute on function private.is_approved() to authenticated;
 
--- Every approved member can look. Only admins can change anything.
+-- Approved members can see the balances and the budget. Only admins can change
+-- anything, or see individual expenses.
 drop policy if exists "Approved members can view accounts" on public.ranch_accounts;
 create policy "Approved members can view accounts"
   on public.ranch_accounts for select
@@ -88,11 +89,8 @@ create policy "Admins can change the budget"
   using (private.is_admin())
   with check (private.is_admin());
 
+-- An earlier version of this file let members see individual expenses.
 drop policy if exists "Approved members can view spending" on public.expenses;
-create policy "Approved members can view spending"
-  on public.expenses for select
-  to authenticated
-  using (private.is_approved());
 
 drop policy if exists "Admins can change spending" on public.expenses;
 create policy "Admins can change spending"
@@ -100,6 +98,24 @@ create policy "Admins can change spending"
   to authenticated
   using (private.is_admin())
   with check (private.is_admin());
+
+-- What was spent in each budget category, for every approved member. Members
+-- can't read the expenses themselves, so this adds them up with the owner's
+-- rights and returns only the totals. A null id is spending outside the budget.
+create or replace function public.spending_totals(p_year integer)
+returns table (budget_item_id uuid, spent numeric)
+language sql
+stable
+security definer set search_path = ''
+as $$
+  select e.budget_item_id, sum(e.amount)
+  from public.expenses e
+  where e.year = p_year and private.is_approved()
+  group by e.budget_item_id;
+$$;
+
+revoke all on function public.spending_totals(integer) from public, anon;
+grant execute on function public.spending_totals(integer) to authenticated;
 
 -- Saves a year's whole budget in one step, so it is never half saved. It runs
 -- with the caller's own rights, so the policies above still apply. A line with

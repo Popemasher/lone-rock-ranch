@@ -27,19 +27,31 @@ export const MAX_CATEGORY = 100;
 export const MAX_DESCRIPTION = 300;
 export const MAX_BALANCE = 99_999_999_999;
 
+export type SpendingTotal = { budget_item_id: string | null; spent: number };
+
+// The budget and what was spent in each category, which every member may see.
+export async function loadBudget(supabase: Supabase, year: number) {
+  const [items, totals] = await Promise.all([
+    supabase
+      .from("budget_items")
+      .select("*")
+      .eq("year", year)
+      .order("category", { ascending: true })
+      .returns<BudgetItem[]>(),
+    supabase.rpc("spending_totals", { p_year: year }).returns<SpendingTotal[]>(),
+  ]);
+  return {
+    error: items.error || totals.error,
+    items: items.data ?? [],
+    totals: (totals.data ?? []) as SpendingTotal[],
+  };
+}
+
 // The database sends at most 1,000 rows at a time, so ask until none are left.
-// Stopping early would make the totals wrong.
 const PAGE = 1000;
 
-export async function loadBudget(supabase: Supabase, year: number) {
-  const { data: items, error } = await supabase
-    .from("budget_items")
-    .select("*")
-    .eq("year", year)
-    .order("category", { ascending: true })
-    .returns<BudgetItem[]>();
-  if (error) return { error, items: [], expenses: [] };
-
+// Individual expenses. The database returns these only to admins.
+export async function loadExpenses(supabase: Supabase, year: number): Promise<Expense[]> {
   const expenses: Expense[] = [];
   for (;;) {
     const { data, error } = await supabase
@@ -50,9 +62,9 @@ export async function loadBudget(supabase: Supabase, year: number) {
       .order("id", { ascending: true })
       .range(expenses.length, expenses.length + PAGE - 1)
       .returns<Expense[]>();
-    if (error) return { error, items: [], expenses: [] };
+    if (error) throw new Error("Could not load the expenses");
     expenses.push(...data);
-    if (data.length < PAGE) return { error: null, items, expenses };
+    if (data.length < PAGE) return expenses;
   }
 }
 

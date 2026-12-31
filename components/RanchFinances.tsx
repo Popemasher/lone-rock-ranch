@@ -22,8 +22,8 @@ export default async function RanchFinances({
 
   const error = accounts.error || budget.error;
   if (error) {
-    // PGRST205: the database doesn't have the tables yet.
-    const notSetUp = error.code === "PGRST205";
+    // PGRST205 and PGRST202: the database doesn't have the tables or the totals yet.
+    const notSetUp = error.code === "PGRST205" || error.code === "PGRST202";
     return (
       <p role="alert" className="mb-4 rounded-2xl bg-white p-5 text-sm text-red-600 shadow">
         {notSetUp
@@ -35,7 +35,7 @@ export default async function RanchFinances({
   }
 
   const budgeted = sum(budget.items.map((item) => item.amount));
-  const spent = sum(budget.expenses.map((e) => e.amount));
+  const spent = sum(budget.totals.map((t) => t.spent));
 
   return (
     <>

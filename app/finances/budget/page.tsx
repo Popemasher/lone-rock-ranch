@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireMember } from "@/lib/auth";
-import { loadBudget, sum } from "@/lib/budget";
+import { loadBudget, loadExpenses, sum } from "@/lib/budget";
 import { formatDay } from "@/lib/calendar/dates";
 import { currentYear, formatMoney, readYear } from "@/lib/finances";
 import LogoutButton from "@/components/LogoutButton";
@@ -12,14 +12,16 @@ export default async function BudgetPage({
 }) {
   const { supabase, isAdmin } = await requireMember();
   const year = readYear((await searchParams).year) ?? currentYear();
-  const { items, expenses, error } = await loadBudget(supabase, year);
+  const { items, totals, error } = await loadBudget(supabase, year);
+  // Members see only the totals. The database refuses to list expenses to them.
+  const expenses = isAdmin && !error ? await loadExpenses(supabase, year) : [];
 
   const spentOn = (itemId: string | null) =>
-    sum(expenses.filter((e) => e.budget_item_id === itemId).map((e) => e.amount));
+    totals.find((t) => t.budget_item_id === itemId)?.spent ?? 0;
   const categories = new Map(items.map((item) => [item.id, item.category]));
-  const unplanned = expenses.some((e) => !e.budget_item_id);
+  const unplanned = totals.some((t) => !t.budget_item_id);
   const budgeted = sum(items.map((item) => item.amount));
-  const spent = sum(expenses.map((e) => e.amount));
+  const spent = sum(totals.map((t) => t.spent));
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
@@ -95,39 +97,40 @@ export default async function BudgetPage({
             )}
           </section>
 
-          <section className="mt-4 rounded-2xl bg-white p-5 shadow">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-bold text-ranch-brown">
-                What the money was spent on{" "}
-                <span className="text-sm font-normal text-gray-500">{expenses.length}</span>
-              </h2>
-              {isAdmin && (
+          {isAdmin && (
+            <section className="mt-4 rounded-2xl bg-white p-5 shadow">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-bold text-ranch-brown">
+                  What the money was spent on{" "}
+                  <span className="text-sm font-normal text-gray-500">{expenses.length}</span>
+                </h2>
                 <Link
                   href="/finances/spending/new"
                   className="rounded-lg bg-ranch-green px-3 py-2 text-sm font-semibold text-white hover:bg-green-800"
                 >
                   Add spending
                 </Link>
-              )}
-            </div>
-            {!expenses.length ? (
-              <p className="text-sm text-gray-500">No spending entered for {year} yet.</p>
-            ) : (
-              <ul className="divide-y divide-gray-200 text-sm">
-                {expenses.map((e) => (
-                  <li key={e.id} className="flex items-baseline gap-3 py-1.5">
-                    <span className="w-14 shrink-0 text-gray-500">
-                      {formatDay(e.spent_on, { month: "short", day: "numeric" })}
-                    </span>
-                    <span className="min-w-0 flex-1 break-words">
-                      {e.description}{" "}
-                      <span className="text-xs text-gray-500">
-                        {(e.budget_item_id && categories.get(e.budget_item_id)) ||
-                          "Not in the budget"}
+              </div>
+              <p className="mb-2 text-sm text-gray-500">
+                Only administrators see this list. Members see the totals by category above.
+              </p>
+              {!expenses.length ? (
+                <p className="text-sm text-gray-500">No spending entered for {year} yet.</p>
+              ) : (
+                <ul className="divide-y divide-gray-200 text-sm">
+                  {expenses.map((e) => (
+                    <li key={e.id} className="flex items-baseline gap-3 py-1.5">
+                      <span className="w-14 shrink-0 text-gray-500">
+                        {formatDay(e.spent_on, { month: "short", day: "numeric" })}
                       </span>
-                    </span>
-                    <span className="tabular-nums">{formatMoney(e.amount)}</span>
-                    {isAdmin && (
+                      <span className="min-w-0 flex-1 break-words">
+                        {e.description}{" "}
+                        <span className="text-xs text-gray-500">
+                          {(e.budget_item_id && categories.get(e.budget_item_id)) ||
+                            "Not in the budget"}
+                        </span>
+                      </span>
+                      <span className="tabular-nums">{formatMoney(e.amount)}</span>
                       <Link
                         href={`/finances/spending/${e.id}/edit`}
                         aria-label={`Edit ${e.description}`}
@@ -135,12 +138,12 @@ export default async function BudgetPage({
                       >
                         Edit
                       </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
         </>
       )}
     </div>
