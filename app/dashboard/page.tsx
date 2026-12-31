@@ -19,7 +19,7 @@ const FEATURES = [
     desc: "Ongoing, proposed and completed work, and maintenance reminders",
     href: "/projects",
   },
-  { name: "Meeting Minutes", desc: "Records of family meetings", href: "#" },
+  { name: "Meeting Minutes", desc: "Records of family meetings", href: "/minutes" },
   {
     name: "Important Documents",
     desc: "The LLC agreement and other ranch papers",

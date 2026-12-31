@@ -7,9 +7,11 @@ import { createClient } from "@/lib/supabase/client";
 import {
   ACCEPT,
   BUCKET,
+  EARLIEST_MEETING,
   extensionOf,
   filePath,
   fileType,
+  LATEST_MEETING,
   MAX_FILE_MB,
   MAX_FILE_NAME,
   MAX_NOTE,
@@ -21,7 +23,15 @@ import SaveBar from "@/components/SaveBar";
 const inputClass =
   "mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-base outline-none focus:border-ranch-green";
 
-export default function DocumentForm({ document }: { document?: RanchDocument }) {
+// The form for a document, or for meeting minutes, which also have dates.
+export default function DocumentForm({
+  document,
+  minutes = false,
+}: {
+  document?: RanchDocument;
+  minutes?: boolean;
+}) {
+  const listPage = minutes ? "/minutes" : "/documents";
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -66,14 +76,20 @@ export default function DocumentForm({ document }: { document?: RanchDocument })
       newId.current ||= crypto.randomUUID();
       const result = await saveDocument(
         document?.id ?? newId.current,
-        { title: String(form.get("title")), note: String(form.get("note")) },
+        {
+          title: String(form.get("title")),
+          note: String(form.get("note")),
+          meeting: minutes
+            ? { date: String(form.get("meeting_date")), next: String(form.get("next_meeting_date")) }
+            : null,
+        },
         file && { id: await send(file), name: file.name }
       );
-      if (!result.error) return router.push("/documents");
+      if (!result.error) return router.push(listPage);
       setError(result.error);
     } catch (problem) {
       console.error(problem);
-      setError("This document didn't go through. Please try again.");
+      setError(`${minutes ? "These minutes" : "This document"} didn't go through. Please try again.`);
     }
     setSaving(false);
   }
@@ -88,17 +104,44 @@ export default function DocumentForm({ document }: { document?: RanchDocument })
             required
             maxLength={MAX_TITLE}
             defaultValue={document?.title}
-            placeholder="LLC Operating Agreement"
+            placeholder={minutes ? "Annual family meeting" : "LLC Operating Agreement"}
             className={inputClass}
           />
         </label>
+        {minutes && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="text-sm font-medium">
+              Date of the meeting
+              <input
+                name="meeting_date"
+                type="date"
+                required
+                min={EARLIEST_MEETING}
+                max={LATEST_MEETING}
+                defaultValue={document?.meeting_date ?? ""}
+                className={inputClass}
+              />
+            </label>
+            <label className="text-sm font-medium">
+              Next meeting (if known)
+              <input
+                name="next_meeting_date"
+                type="date"
+                min={EARLIEST_MEETING}
+                max={LATEST_MEETING}
+                defaultValue={document?.next_meeting_date ?? ""}
+                className={inputClass}
+              />
+            </label>
+          </div>
+        )}
         <label className="text-sm font-medium">
           Note (optional)
           <input
             name="note"
             maxLength={MAX_NOTE}
             defaultValue={document?.note}
-            placeholder="Unsigned draft"
+            placeholder={minutes ? "Not yet approved" : "Unsigned draft"}
             className={inputClass}
           />
         </label>
@@ -118,7 +161,7 @@ export default function DocumentForm({ document }: { document?: RanchDocument })
           </span>
         </label>
       </div>
-      <SaveBar saving={saving} error={error} cancelHref="/documents" />
+      <SaveBar saving={saving} error={error} cancelHref={listPage} />
     </form>
   );
 }

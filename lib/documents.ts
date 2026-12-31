@@ -6,6 +6,10 @@ export type RanchDocument = {
   file_ext: string;
   file_name: string;
   file_added_at: string;
+  // Meeting minutes are documents with a meeting date. Both are "YYYY-MM-DD",
+  // and missing until the latest supabase/documents.sql has been run.
+  meeting_date?: string | null;
+  next_meeting_date?: string | null;
 };
 
 // These limits and types match supabase/documents.sql.
@@ -14,6 +18,8 @@ export const MAX_TITLE = 150;
 export const MAX_NOTE = 300;
 export const MAX_FILE_NAME = 255;
 export const MAX_FILE_MB = 25;
+export const EARLIEST_MEETING = "1900-01-01";
+export const LATEST_MEETING = "2199-12-31";
 
 const WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";

@@ -1,4 +1,4 @@
--- Important documents. Run this in the Supabase SQL Editor after schema.sql.
+-- Important documents and meeting minutes. Run this in the Supabase SQL Editor after schema.sql.
 -- It is safe to run again: it keeps the documents already added.
 --
 -- This repository is public. Never put the documents themselves in it.
@@ -16,12 +16,32 @@ create table if not exists public.documents (
   file_added_at timestamptz not null default now()
 );
 
+-- Meeting minutes are documents that have a meeting date. They are shown on the
+-- Meeting Minutes page, not with the other documents.
+alter table public.documents
+  add column if not exists meeting_date date,
+  add column if not exists next_meeting_date date;
+
+alter table public.documents drop constraint if exists documents_meeting_dates;
+alter table public.documents add constraint documents_meeting_dates check (
+  (meeting_date is null or meeting_date between '1900-01-01' and '2199-12-31')
+  and (
+    next_meeting_date is null
+    or (
+      meeting_date is not null
+      and next_meeting_date > meeting_date
+      and next_meeting_date <= '2199-12-31'
+    )
+  )
+);
+
 alter table public.documents enable row level security;
 
 revoke all on public.documents from anon, authenticated;
 grant select, delete on public.documents to authenticated;
-grant insert (id, title, note, file_id, file_ext, file_name),
-  update (title, note, file_id, file_ext, file_name) on public.documents to authenticated;
+grant insert (id, title, note, file_id, file_ext, file_name, meeting_date, next_meeting_date),
+  update (title, note, file_id, file_ext, file_name, meeting_date, next_meeting_date)
+  on public.documents to authenticated;
 
 -- A replaced file gets a new date. Changing only the name or note doesn't.
 create or replace function private.date_document()
