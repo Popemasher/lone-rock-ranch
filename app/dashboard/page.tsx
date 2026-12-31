@@ -49,7 +49,7 @@ export default async function DashboardPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, status, is_admin")
+    .select("status, is_admin")
     .eq("id", user.id)
     .single();
 
@@ -73,14 +73,9 @@ export default async function DashboardPage() {
     <div className="mx-auto max-w-4xl px-4 py-10">
       <PhotoBackground />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5 shadow">
-        <div>
-          <h1 className="text-2xl font-bold text-ranch-green">
-            Lone Rock Ranch
-          </h1>
-          <p className="text-sm text-gray-500">
-            Welcome, {profile.full_name || user.email}
-          </p>
-        </div>
+        <h1 className="text-2xl font-bold text-ranch-green">
+          Lone Rock Ranch
+        </h1>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {profile.is_admin && (
             <>
