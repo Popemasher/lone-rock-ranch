@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { requireAdmin } from "@/lib/auth";
 import type { RanchAccount } from "@/lib/budget";
 import { TIME_ZONE } from "@/lib/calendar/dates";
 import { explainXeroError, loadChoices, loadConnection, missingSettings } from "@/lib/xero";
+import CopyBox from "@/components/CopyBox";
 import { XeroChoices, XeroUpdateButton } from "@/components/XeroForms";
 
 const PROBLEMS: Record<string, string> = {
@@ -28,6 +30,8 @@ export default async function XeroPage({
   const { supabase } = await requireAdmin();
   const { result } = await searchParams;
   const missing = missingSettings();
+  const host = (await headers()).get("host") ?? "";
+  const redirectAddress = `${host.startsWith("localhost") ? "http" : "https"}://${host}/admin/xero/callback`;
 
   let connection: Awaited<ReturnType<typeof loadConnection>> = null;
   let choices: Awaited<ReturnType<typeof loadChoices>> | null = null;
@@ -92,7 +96,15 @@ export default async function XeroPage({
                 )}
               </div>
             ) : (
-              !problem && <p>Ready to connect.</p>
+              !problem && (
+                <>
+                  <p>Ready to connect.</p>
+                  <CopyBox
+                    label="Xero must have this redirect address saved first"
+                    value={redirectAddress}
+                  />
+                </>
+              )
             )}
             {working && connection!.synced_at && <XeroUpdateButton />}
             {/* A plain link, so the site never opens it ahead of time. */}
