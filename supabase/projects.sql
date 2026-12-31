@@ -34,7 +34,7 @@ language plpgsql
 security definer set search_path = ''
 as $$
 begin
-  select nullif(btrim(full_name), '') into new.author_name
+  select coalesce(signature, nullif(btrim(full_name), '')) into new.author_name
   from public.profiles where id = new.created_by;
   return new;
 end;

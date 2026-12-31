@@ -66,6 +66,8 @@ Visit http://localhost:3000
 ### 6. Make yourself an admin
 Sign up through the app once (as yourself). Then in Supabase, go to **Table Editor > profiles**, find your row, and manually set `is_admin` to `true` and `status` to `approved`. That's your bootstrap admin account — from then on you can approve everyone else from inside the app at `/admin`.
 
+A member's posts are signed with their full name. To sign them with something shorter, such as initials, fill in `signature` in their `profiles` row. It applies to new posts, and their full name stays everywhere else.
+
 ### 7. Deploy to Vercel
 Push this project to a GitHub repo, then import it into Vercel same as before. In Vercel's project settings, add the two environment variables (`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`) under **Settings > Environment Variables**, then deploy.
 
